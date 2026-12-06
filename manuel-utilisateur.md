@@ -38,7 +38,7 @@ Pour mettre à jour une liste, réimporter la même classe : les nouveaux élèv
 
 1. 📅 Séances → « + Nouvelle séance ». La date est modifiable. Les séances passées sont rangées dans « 📂 Archives ».
 2. **👥 Présences / groupes** : toucher « Abs » ou « Disp » (toucher à nouveau pour annuler).
-3. Groupes : « + Nouveau groupe » ; toucher un nom puis le groupe de destination (ou « À placer » pour le retirer) ; 🗑 supprime un groupe. Les groupes sont repris à la séance suivante.
+3. Groupes : « + Nouveau groupe » ; toucher un nom puis le groupe de destination (ou « À placer » pour le retirer) ; 🗑 supprime un groupe. Les groupes sont repris à la séance suivante. Chaque groupe a sa couleur, reprise dans l’éval de séance.
 4. **🏅 Éval de séance** : toucher TB, S, F ou I ; toucher à nouveau efface.
 5. **📝 Notes de séance** : récapitulatif.
 

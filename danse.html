@@ -59,7 +59,9 @@ td.c,th.c{text-align:center;}
 .cols.liste td{white-space:nowrap;padding-top:4px;padding-bottom:4px;}
 .cols.liste td.nm{white-space:normal;width:100%;}
 .group{border:2px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;}
-.group h3{margin:0;padding:5px 10px;font-size:13px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.group h3{margin:0;padding:5px 10px;font-size:13px;background:var(--g,var(--ink));color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.group.col{border-color:var(--g);}
+.group.col .chips{background:color-mix(in srgb,var(--g) 13%,#fff);min-height:48px;}
 .group.target{border-color:var(--brand);border-style:dashed;cursor:pointer;}
 .chips{display:flex;flex-wrap:wrap;gap:5px;padding:7px;}
 .chip{border:1px solid var(--border);border-radius:999px;padding:6px 11px;background:#fff;font-weight:600;font-size:13px;}
@@ -105,7 +107,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 06/12/2026-4</div>
+    <div class="sub">Version 06/12/2026-5</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -125,6 +127,9 @@ const DATA_KEY="danse-data-v1", UI_KEY="danse-ui-v1", CFG_KEY="danse-sync-v1";
 const SHEET_URL="https://docs.google.com/spreadsheets/d/1_dHTRrV6wLmevEgy3ndJdp3BSTmsaJ-jh_Ie4iOAhMk/edit?gid=0#gid=0";
 const SYNC_PATH="data/danse-sync.json", DOC_DIR="data/danse-docs/";
 const LEVELS=["TB","S","F","I"];
+// Une couleur par numéro de groupe (distinctes des couleurs de notation).
+const COULEURS=["#1d6fe0","#d6246d","#7b2ff7","#00838f","#c2510a","#8d5524","#3949ab","#a21caf","#0277bd","#546e7a"];
+const teinte=n=>`style="--g:${COULEURS[(n-1)%COULEURS.length]}"`;
 
 /* ========= Données : enregistrements {v:valeur, t:horodatage} ; v=null = supprimé =========
    cl|classe            classe importée
@@ -269,7 +274,7 @@ function viewGroupes(c,se){
   return card("groupes",`Groupes — ${G.length} groupe(s)`,
     `<div class="hint">Touchez un ou une élève, puis le groupe de destination. Les groupes sont repris à la séance suivante.</div>
      <div class="group${target}" data-a="drop" data-s="${se.id}" data-g="0" style="margin-bottom:8px"><h3>À placer (${aPlacer.length})</h3><div class="chips">${aPlacer.map(chip).join("")||'<span class="hint">Tous les élèves présents sont placés.</span>'}</div></div>
-     <div class="cols">${G.map(g=>`<div class="group${target}" data-a="drop" data-s="${se.id}" data-g="${g.n}"><h3>Groupe ${g.n} (${g.m.filter(e=>!get("pr|"+se.id+"|"+e.id)).length})<button class="btn small" data-a="del-group" data-s="${se.id}" data-g="${g.n}">🗑</button></h3><div class="chips">${g.m.map(chip).join("")}</div></div>`).join("")}</div>
+     <div class="cols">${G.map(g=>`<div class="group col${target}" ${teinte(g.n)} data-a="drop" data-s="${se.id}" data-g="${g.n}"><h3>Groupe ${g.n} (${g.m.filter(e=>!get("pr|"+se.id+"|"+e.id)).length})<button class="btn small" data-a="del-group" data-s="${se.id}" data-g="${g.n}">🗑</button></h3><div class="chips">${g.m.map(chip).join("")}</div></div>`).join("")}</div>
      <button class="btn primary" style="margin-top:8px" data-a="add-group" data-s="${se.id}">+ Nouveau groupe</button>`);
 }
 function viewCriteres(c,se){
@@ -283,10 +288,10 @@ function viewCriteres(c,se){
 }
 function viewEval(c,se){
   const {G,libres}=groupesDe(c,se);
-  const blocs=G.filter(g=>g.m.length).map(g=>["Groupe "+g.n,g.m]);
+  const blocs=G.filter(g=>g.m.length).map(g=>["Groupe "+g.n,g.m,g.n]);
   if(libres.length) blocs.push([G.length?"Sans groupe":"Classe entière",libres]);
   const rappel=se.crit.map(k=>`<div class="hint"><b>${esc(k.nom)}</b> : ${LEVELS.map(l=>`<span class="lv ${l}">${l}</span> ${esc(k.desc[l])}`).join(" · ")}</div>`).join("");
-  return rappel+`<div class="cols wide">${blocs.map(([titre,m])=>`<div class="group"><h3>${titre}</h3><div class="scroll"><table>
+  return rappel+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3>${titre}</h3><div class="scroll"><table>
     <thead><tr><th>Élève</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead>
     <tbody>${m.map(e=>{
       const p=get("pr|"+se.id+"|"+e.id);
