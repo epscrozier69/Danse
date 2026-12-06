@@ -18,15 +18,13 @@ Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données loc
 - Séance 2 : Mémorisation (TB 5×8, S 3-4×8, F 1-2×8, I 0) et Concentration.
 - Séances 3 et suivantes : copie des critères de la séance précédente, en attendant les critères définitifs.
 - Pour chaque séance : critères ajoutables, supprimables, libellés modifiables. Les textes sont informatifs ; la notation se fait par clic TB / S / F / I.
-- Barème fixe, non affiché : TB 100 %, S 75 %, F 50 %, I 25 % ; tous les critères ont le même poids.
 
 ## 4. Notes
-- Note toujours sur 20, quel que soit le nombre de critères ; « * » si tous les critères ne sont pas évalués.
+- Chaque critère donne sa propre note : TB, S, F ou I. Aucune note globale, aucun point, aucune moyenne.
 - Évaluation finale : une par classe, reprend les groupes et critères de la dernière séance.
-- Moyenne des séances sur 20 : uniquement les notes complètes ; absences et dispenses exclues.
 
 ## 5. Export et documents
-- Excel : un onglet par classe, niveaux et note de chaque séance et de l'évaluation finale, moyenne.
+- Excel : un onglet par classe, une colonne par critère, pour chaque séance et l’évaluation finale.
 - Documents (images, PDF) communs à toutes les classes.
 
 ## 6. Synchronisation

@@ -81,7 +81,6 @@ td.c,th.c{text-align:center;}
 .hint{font-size:12px;color:var(--muted);margin:4px 0;}
 .empty{text-align:center;color:var(--muted);padding:24px;}
 input[type=text],input[type=date],input[type=number],input[type=password],textarea,select{border:1px solid var(--border);border-radius:7px;padding:5px 8px;background:#fff;}
-.pts{width:62px;text-align:center;}
 .crit{border:1px solid var(--border);border-radius:10px;padding:8px;}
 .crit .line{display:flex;gap:6px;align-items:center;margin-top:4px;}
 .crit .line input[type=text]{flex:1;min-width:0;}
@@ -106,7 +105,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 06/12/2026-3</div>
+    <div class="sub">Version 06/12/2026-4</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -158,33 +157,24 @@ const slug=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().re
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
 const frDate=d=>d?d.split("-").reverse().join("/"):"";
-const num=n=>String(Math.round(n*100)/100).replace(".",",");
+
 
 const classes=()=>list("cl|").map(x=>x.id).sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
 const eleves=c=>list("el|"+c+"|").map(x=>Object.assign({id:x.id},x.v)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
 const seances=c=>list("se|"+c+"|").filter(x=>!x.id.startsWith("final-")).map(x=>Object.assign({id:x.id},x.v)).sort((a,b)=>a.num-b.num);
 
 /* ===== Critères ===== */
-function critere(id,nom,tb,s,f,i){return {id:id,nom:nom,desc:{TB:tb,S:s,F:f,I:i},pts:{TB:10,S:7.5,F:5,I:2.5}};}
+function critere(id,nom,tb,s,f,i){return {id:id,nom:nom,desc:{TB:tb,S:s,F:f,I:i}};}
 const concentration=()=>critere("conc","Concentration","Tout le temps","Souvent","Parfois","Jamais");
 const memo1=()=>critere("memo","Mémorisation","3 × 8 temps maîtrisés","2 × 8 temps maîtrisés","1 × 8 temps maîtrisés","0 × 8 temps maîtrisés");
 const memo2=()=>critere("memo","Mémorisation","5 × 8 temps maîtrisés","3-4 × 8 temps maîtrisés","1-2 × 8 temps maîtrisés","0 × 8 temps maîtrisés");
 
-function noteDe(se,eid){
-  let total=0,max=0,n=0;
-  se.crit.forEach(c=>{
-    max+=Math.max(...LEVELS.map(l=>+c.pts[l]||0));
-    const l=get("no|"+se.id+"|"+eid+"|"+c.id);
-    if(l){total+=+c.pts[l]||0;n++;}
-  });
+/* Chaque critère a sa propre note (TB/S/F/I) : pas de note globale. */
+function niveau(se,eid,k){
   const statut=get("pr|"+se.id+"|"+eid);
-  return {statut:statut,total:max?Math.round(total/max*2000)/100:0,max:20,n:n,complet:n===se.crit.length&&n>0};
-}
-function noteTexte(se,eid){
-  const x=noteDe(se,eid);
-  if(x.statut) return `<span class="badge ${x.statut}">${x.statut==="A"?"Abs":"Disp"}</span>`;
-  if(!x.n) return "–";
-  return `<b>${num(x.total)}</b>/${num(x.max)}${x.complet?"":" *"}`;
+  if(statut) return `<span class="badge ${statut}">${statut==="A"?"Abs":"Disp"}</span>`;
+  const v=get("no|"+se.id+"|"+eid+"|"+k.id);
+  return v?`<span class="lv ${v}">${v}</span>`:"–";
 }
 
 /* ===== Affichage ===== */
@@ -297,20 +287,20 @@ function viewEval(c,se){
   if(libres.length) blocs.push([G.length?"Sans groupe":"Classe entière",libres]);
   const rappel=se.crit.map(k=>`<div class="hint"><b>${esc(k.nom)}</b> : ${LEVELS.map(l=>`<span class="lv ${l}">${l}</span> ${esc(k.desc[l])}`).join(" · ")}</div>`).join("");
   return rappel+`<div class="cols wide">${blocs.map(([titre,m])=>`<div class="group"><h3>${titre}</h3><div class="scroll"><table>
-    <thead><tr><th>Élève</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}<th class="c">Note</th></tr></thead>
+    <thead><tr><th>Élève</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead>
     <tbody>${m.map(e=>{
       const p=get("pr|"+se.id+"|"+e.id);
       const cells=p?`<td class="c" colspan="${se.crit.length||1}"><span class="badge ${p}">${p==="A"?"Absent·e":"Dispensé·e"}</span></td>`
         :se.crit.map(k=>{const v=get("no|"+se.id+"|"+e.id+"|"+k.id);
           return `<td class="c"><span class="rate">${LEVELS.map(l=>`<button class="r ${l}${v===l?" on":""}" data-a="rate" data-s="${se.id}" data-e="${e.id}" data-k="${k.id}" data-v="${l}" title="${esc(k.desc[l])}">${l}</button>`).join("")}</span></td>`;}).join("");
-      return `<tr><td class="nm">${esc(e.nom)}</td>${cells}<td class="c">${p?"–":noteTexte(se,e.id)}</td></tr>`;
+      return `<tr><td class="nm">${esc(e.nom)}</td>${cells}</tr>`;
     }).join("")}</tbody></table></div></div>`).join("")}</div>`;
 }
 function viewNotes(c,se){
   const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td><td>${get("gr|"+se.id+"|"+e.id)||"–"}</td>${se.crit.map(k=>{
     const v=get("no|"+se.id+"|"+e.id+"|"+k.id), p=get("pr|"+se.id+"|"+e.id);
-    return `<td class="c">${!p&&v?`<span class="lv ${v}">${v}</span>`:"–"}</td>`;}).join("")}<td class="c">${noteTexte(se,e.id)}</td></tr>`).join("");
-  return card("notes","Notes de séance",`<div class="scroll"><table><thead><tr><th>Élève</th><th>Gr.</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}<th class="c">Note</th></tr></thead><tbody>${rows}</tbody></table></div><div class="hint">* note incomplète : tous les critères ne sont pas évalués.</div>`);
+    return `<td class="c">${!p&&v?`<span class="lv ${v}">${v}</span>`:"–"}</td>`;}).join("")}</tr>`).join("");
+  return card("notes","Notes de séance",`<div class="scroll"><table><thead><tr><th>Élève</th><th>Gr.</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`);
 }
 
 function finale(c){
@@ -328,14 +318,12 @@ function viewFinale(c){
   if(view==="notes") return h+viewNotes(c,f);
   return h+viewCriteres(c,f)+viewEval(c,f);
 }
-function moyenne20(S,eid){
-  const notes=S.map(s=>noteDe(s,eid)).filter(x=>x.complet&&!x.statut&&x.max);
-  return notes.length?num(notes.reduce((a,x)=>a+x.total/x.max*20,0)/notes.length):"–";
-}
 function viewRecap(c){
-  const S=seances(c), f=finale(c);
-  const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td>${S.map(s=>`<td class="c">${noteTexte(s,e.id)}</td>`).join("")}<td class="c"><b>${moyenne20(S,e.id)}</b></td><td class="c">${f?noteTexte(f,e.id):"–"}</td></tr>`).join("");
-  return card("recap","Récapitulatif de la classe",`<div class="scroll"><table><thead><tr><th>Élève</th>${S.map(s=>`<th class="c">S${s.num}<br>${frDate(s.date).slice(0,5)}</th>`).join("")}<th class="c">Moy. séances /20</th><th class="c">Éval finale</th></tr></thead><tbody>${rows}</tbody></table></div><button class="btn primary" style="margin-top:8px" data-a="excel">📊 Exporter en Excel</button>`);
+  const f=finale(c), all=seances(c).concat(f?[f]:[]);
+  const h1=all.map(s=>`<th class="c" colspan="${s.crit.length}">${s===f?"Éval finale":"S"+s.num+" · "+frDate(s.date).slice(0,5)}</th>`).join("");
+  const h2=all.map(s=>s.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")).join("");
+  const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td>${all.map(s=>s.crit.map(k=>`<td class="c">${niveau(s,e.id,k)}</td>`).join("")).join("")}</tr>`).join("");
+  return card("recap","Récapitulatif de la classe",`<div class="scroll"><table><thead><tr><th rowspan="2">Élève</th>${h1}</tr><tr>${h2}</tr></thead><tbody>${rows}</tbody></table></div><button class="btn primary" style="margin-top:8px" data-a="excel">📊 Exporter en Excel</button>`);
 }
 
 /* ===== Documents (IndexedDB) ===== */
@@ -514,17 +502,13 @@ function buildWorkbook(){
     const all=S.concat(f?[f]:[]);
     const label=s=>s.id.startsWith("final-")?"Finale":"S"+s.num;
     const head=["Nom Prénom","Classe","Sexe"];
-    all.forEach(s=>{s.crit.forEach(k=>head.push(`${label(s)} ${frDate(s.date)} - ${k.nom}`));head.push(`${label(s)} - Note /20`);});
-    head.push("Moyenne séances /20");
+    all.forEach(s=>{s.crit.forEach(k=>head.push(`${label(s)} ${frDate(s.date)} - ${k.nom}`));});
     const rows=eleves(c).map(e=>{
       const r=[e.nom,c,e.sexe];
       all.forEach(s=>{
-        const x=noteDe(s,e.id), st=x.statut==="A"?"Abs":x.statut==="D"?"Disp":null;
+        const p=get("pr|"+s.id+"|"+e.id), st=p==="A"?"Abs":p==="D"?"Disp":null;
         s.crit.forEach(k=>r.push(st||get("no|"+s.id+"|"+e.id+"|"+k.id)||""));
-        r.push(st||(x.n?x.total:""));
       });
-      const m=moyenne20(S,e.id);
-      r.push(m==="–"?"":+m.replace(",","."));
       return r;
     });
     const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));
