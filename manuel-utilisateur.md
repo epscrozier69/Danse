@@ -12,14 +12,21 @@ L'application doit être servie en **https** (par exemple GitHub Pages).
 Ensuite l'application fonctionne hors connexion.
 L’icône installée s’appelle **DANSE EPS**. Si une ancienne icône reste affichée : exporter une sauvegarde (⚙️ Réglages), supprimer le raccourci ou désinstaller l’application **sans effacer les données du navigateur**, puis réinstaller.
 
-## 2. Configurer la synchronisation (sur chaque appareil)
+## 2. Configurer la synchronisation (Google Apps Script, sans jeton)
 
-1. GitHub → Settings → Developer settings → Fine-grained tokens : créer un jeton limité au dépôt `Danse`, permission **Contents : Read and write**.
-2. Dans l'application : ⚙️ Réglages → coller le jeton, vérifier le compte et le dépôt → « Enregistrer et synchroniser ».
+**Une seule fois, sur l'ordinateur :**
+1. Ouvrir https://script.google.com avec votre compte Google → « Nouveau projet », le nommer `DANSE EPS`.
+2. Effacer le contenu et coller tout le fichier `google-apps-script.gs`, puis enregistrer (💾).
+3. « Déployer » → « Nouveau déploiement » → roue dentée → « Application Web ».
+4. « Exécuter en tant que » : **Moi**. « Qui a accès » : **Tout le monde**. → « Déployer ».
+5. « Autoriser l'accès » : choisir le compte. Si Google affiche « application non validée » : « Paramètres avancés » → « Accéder à DANSE EPS » (c'est votre propre script).
+6. Copier l'**URL de l'application Web** (elle finit par `/exec`).
 
-L'état s'affiche en haut (synchronisé et heure / hors ligne / erreur). La synchro se lance à l'ouverture, au retour dans l'application, au retour du réseau, quelques secondes après une saisie, et avec 🔄 Synchroniser.
-Avant de quitter un appareil, vérifier la mention « ✅ Synchronisé ».
-Attention : avec un dépôt public, les noms d'élèves synchronisés sont lisibles par tous.
+**Sur chaque appareil** (commencer par celui qui contient déjà les données) :
+⚙️ Réglages → coller l'adresse → « Enregistrer et synchroniser » → attendre « ✅ Synchronisé ».
+
+La synchro se lance à l'ouverture, au retour dans l'application, au retour du réseau, quelques secondes après une saisie, et avec 🔄 Synchroniser.
+Les données sont dans le dossier « DANSE EPS synchro » de votre Drive. L'adresse donne accès aux données : ne la communiquez pas.
 
 ## 3. Se repérer
 

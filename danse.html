@@ -111,7 +111,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 06/12/2026-8</div>
+    <div class="sub">Version 06/12/2026-9</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -127,9 +127,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <script src="lib/xlsx.full.min.js"></script>
 <script>
 "use strict";
-const DATA_KEY="danse-data-v1", UI_KEY="danse-ui-v1", CFG_KEY="danse-sync-v1";
+const DATA_KEY="danse-data-v1", UI_KEY="danse-ui-v1", CFG_KEY="danse-gas-v1";
 const SHEET_URL="https://docs.google.com/spreadsheets/d/1_dHTRrV6wLmevEgy3ndJdp3BSTmsaJ-jh_Ie4iOAhMk/edit?gid=0#gid=0";
-const SYNC_PATH="data/danse-sync.json", DOC_DIR="data/danse-docs/";
 const LEVELS=["TB","S","F","I"];
 // Une couleur par numéro de groupe (distinctes des couleurs de notation).
 const COULEURS=["#1d6fe0","#d6246d","#7b2ff7","#00838f","#c2510a","#8d5524","#3949ab","#a21caf","#0277bd","#546e7a"];
@@ -573,7 +572,7 @@ async function restoreBackup(file){
   }catch(e){alert("Restauration impossible : "+e.message);}
 }
 
-/* ===== Synchronisation GitHub ===== */
+/* ===== Synchronisation Google Apps Script (voir google-apps-script.gs) ===== */
 const cfg=()=>readJSON(CFG_KEY,null);
 const newer=(a,b)=>!b||a.t>b.t;
 function merge(remote){
@@ -581,43 +580,26 @@ function merge(remote){
   Object.entries(remote||{}).forEach(([k,r])=>{if(newer(r,DB[k])){DB[k]=r;changed=true;}});
   return changed;
 }
-const ahead=remote=>Object.entries(DB).some(([k,r])=>newer(r,remote[k]));
 function status(t){document.getElementById("syncState").textContent=t;}
-const api=(c,path)=>`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/${path}`;
-async function gh(c,path,opts,raw){
-  return fetch(api(c,path),Object.assign({cache:"no-store"},opts,{headers:{Authorization:"Bearer "+c.token,Accept:raw?"application/vnd.github.raw+json":"application/vnd.github+json"}}));
+// Corps en texte simple : Apps Script n'accepte pas les requêtes avec pré-vérification CORS.
+async function appel(url,body){
+  const r=await fetch(url,{method:"POST",body:JSON.stringify(body)});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  const j=await r.json().catch(()=>{throw new Error("réponse illisible, vérifiez le déploiement (accès : Tout le monde)");});
+  if(!j.ok) throw new Error(j.erreur||"réponse inattendue");
+  return j;
 }
-function b64(text){
-  const bytes=new TextEncoder().encode(text);let s="";
-  for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
-  return btoa(s);
-}
-const ref=c=>"?ref="+encodeURIComponent(c.branch||"main");
-async function remoteMeta(c,path){
-  const r=await gh(c,"contents/"+path+ref(c));
-  if(r.status===404) return null;
-  if(!r.ok) throw new Error("GitHub HTTP "+r.status);
-  return r.json();
-}
-async function remoteText(c,sha){
-  const r=await gh(c,"git/blobs/"+sha,{},true);
-  if(!r.ok) throw new Error("GitHub HTTP "+r.status);
-  return r.text();
-}
-const writeRemote=(c,path,text,sha)=>gh(c,"contents/"+path,{method:"PUT",body:JSON.stringify({message:"Synchro Danse",content:b64(text),branch:c.branch||"main",sha:sha||undefined})});
-async function syncDocs(c){
+async function syncDocs(url){
   for(const k of Object.keys(DB).filter(k=>k.startsWith("doc|"))){
     const id=k.slice(4), local=await fileGet(id);
     if(DB[k].v===null){if(local) await fileDel(id);continue;}
     const done=readJSON("danse-sent",{});
     if(local&&done[id]) continue;
-    const meta=await remoteMeta(c,DOC_DIR+id+".txt");
-    if(!local){
-      if(meta) await filePut(id,await remoteText(c,meta.sha));
-      else continue;
-    }else if(!meta){
-      const r=await writeRemote(c,DOC_DIR+id+".txt",local);
-      if(!r.ok) throw new Error("envoi du document : HTTP "+r.status);
+    if(local) await appel(url,{action:"putFile",id:id,data:local});
+    else{
+      const j=await appel(url,{action:"getFile",id:id});
+      if(!j.data) continue;
+      await filePut(id,j.data);
     }
     done[id]=1;localStorage.setItem("danse-sent",JSON.stringify(done));
   }
@@ -625,23 +607,15 @@ async function syncDocs(c){
 let syncing=false,again=false,timer=null;
 async function sync(){
   const c=cfg();
-  if(!c||!c.token){status("Synchro non configurée");return;}
+  if(!c||!c.url){status("Synchro non configurée");return;}
   if(!navigator.onLine){status("📴 Hors ligne");return;}
   if(syncing){again=true;return;}
   syncing=true;status("⏳ Synchronisation…");
   try{
-    let changed=false,ok=false;
-    for(let essai=0;essai<4&&!ok;essai++){
-      const meta=await remoteMeta(c,SYNC_PATH);
-      const remote=meta?JSON.parse(await remoteText(c,meta.sha)).records||{}:{};
-      if(merge(remote)){changed=true;localStorage.setItem(DATA_KEY,JSON.stringify(DB));}
-      if(!ahead(remote)){ok=true;break;}
-      const r=await writeRemote(c,SYNC_PATH,JSON.stringify({records:DB}),meta&&meta.sha);
-      if(r.ok) ok=true;
-      else if(r.status!==409&&r.status!==422) throw new Error("GitHub HTTP "+r.status);
-    }
-    if(!ok) throw new Error("conflit persistant, réessayez");
-    await syncDocs(c);
+    const j=await appel(c.url,{action:"sync",records:DB});
+    const changed=merge(j.records);
+    if(changed) localStorage.setItem(DATA_KEY,JSON.stringify(DB));
+    await syncDocs(c.url);
     // Ne pas réafficher pendant une saisie : le prochain affichage montrera les nouveautés.
     const a=document.activeElement;
     if((changed||UI.tab==="docs")&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))) render();
@@ -655,13 +629,10 @@ async function sync(){
 }
 function schedulePush(){clearTimeout(timer);timer=setTimeout(sync,3000);}
 function openSettings(){
-  const c=cfg()||{owner:"epscrozier69",repo:"Danse",branch:"main",token:""};
-  modal(`<h3>Réglages</h3><b>Synchronisation GitHub</b>
-    <label>Jeton d'accès (fine-grained, limité à ce dépôt)<input type="password" id="cToken" value="${esc(c.token)}" autocomplete="off"></label>
-    <label>Compte GitHub<input type="text" id="cOwner" value="${esc(c.owner)}"></label>
-    <label>Dépôt<input type="text" id="cRepo" value="${esc(c.repo)}"></label>
-    <label>Branche<input type="text" id="cBranch" value="${esc(c.branch)}"></label>
-    <div class="hint">Le jeton reste sur cet appareil. Si le dépôt est public, les noms d'élèves synchronisés sont lisibles par tous.</div>
+  const c=cfg()||{};
+  modal(`<h3>Réglages</h3><b>Synchronisation Google</b>
+    <label>Adresse de l'application Web Apps Script<input type="text" id="cUrl" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <div class="hint">La même adresse sur chaque appareil. Elle donne accès aux données : ne la communiquez pas.</div>
     <button class="btn primary" data-a="save-cfg">Enregistrer et synchroniser</button>
     <hr><b>Sauvegarde</b>
     <div class="row"><button class="btn" data-a="backup">💾 Exporter (JSON)</button><label class="btn">♻️ Restaurer <input type="file" accept=".json" data-c="restore"></label></div>
@@ -695,8 +666,9 @@ document.addEventListener("click",ev=>{
   else if(a==="settings") return openSettings();
   else if(a==="sync") return cfg()?sync():openSettings();
   else if(a==="save-cfg"){
-    const v=id=>document.getElementById(id).value.trim();
-    localStorage.setItem(CFG_KEY,JSON.stringify({token:v("cToken"),owner:v("cOwner"),repo:v("cRepo"),branch:v("cBranch")||"main"}));
+    const url=document.getElementById("cUrl").value.trim();
+    if(url&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){alert("L'adresse doit commencer par https://script.google.com/ et finir par /exec");return;}
+    localStorage.setItem(CFG_KEY,JSON.stringify({url:url}));
     localStorage.removeItem("danse-sent");
     closeModal();sync();return;
   }

@@ -1,6 +1,6 @@
 # Spécifications fonctionnelles — EPS Joliot Curie - Danse
 
-Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données locales, synchronisation GitHub facultative.
+Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données locales, synchronisation Google facultative.
 
 ## 1. Classes et élèves
 - Source : Google Sheet du collège (colonnes Nom, Prénom, Classe, Sexe), CSV ou collage. Seules les classes commençant par « 6 » sont proposées.
@@ -30,6 +30,7 @@ Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données loc
 
 ## 6. Synchronisation
 - Local d'abord : tout fonctionne hors ligne.
-- Données dans `data/danse-sync.json`, documents dans `data/danse-docs/` du dépôt GitHub.
-- Chaque élément (élève, présence, groupe, note, séance…) est horodaté ; la fusion garde le plus récent, les suppressions sont marquées. En cas de conflit d'écriture : relecture, fusion, nouvel essai.
+- Via une application Web Google Apps Script (`google-apps-script.gs`), sans jeton ; chaque appareil enregistre son adresse `/exec`.
+- Données et documents dans le dossier « DANSE EPS synchro » du Google Drive de l'enseignante (rien dans le dépôt GitHub).
+- Chaque élément (élève, présence, groupe, note, séance…) est horodaté ; le script et l'appareil gardent le plus récent, les suppressions sont marquées. Les écritures simultanées sont mises en file d'attente.
 - Deux modifications des critères d'une même séance sur deux appareils : la plus récente l'emporte pour l'ensemble des critères de cette séance. L'heure des appareils doit être juste.
