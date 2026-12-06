@@ -10,6 +10,7 @@ L'application doit être servie en **https** (par exemple GitHub Pages).
 4. Tablette Android (Chrome) : menu ⋮ → « Installer l'application ». Ordinateur : icône d'installation dans la barre d'adresse.
 
 Ensuite l'application fonctionne hors connexion.
+L’icône installée s’appelle **DANSE EPS**. Si une ancienne icône reste affichée : exporter une sauvegarde (⚙️ Réglages), supprimer le raccourci ou désinstaller l’application **sans effacer les données du navigateur**, puis réinstaller.
 
 ## 2. Configurer la synchronisation (sur chaque appareil)
 
