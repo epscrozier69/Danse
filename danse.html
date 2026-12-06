@@ -54,6 +54,10 @@ td.c,th.c{text-align:center;}
 .nm{font-weight:600;white-space:nowrap;}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start;}
 .cols.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));}
+.cols.liste{grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));column-gap:28px;}
+.cols.liste>table{min-width:0;}
+.cols.liste td{white-space:nowrap;padding-top:4px;padding-bottom:4px;}
+.cols.liste td.nm{white-space:normal;width:100%;}
 .group{border:2px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;}
 .group h3{margin:0;padding:5px 10px;font-size:13px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .group.target{border-color:var(--brand);border-style:dashed;cursor:pointer;}
@@ -102,7 +106,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 06/12/2026-1</div>
+    <div class="sub">Version 06/12/2026-2</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -216,7 +220,7 @@ function viewEleves(c){
   const table=(part,off)=>`<table><thead><tr><th>#</th><th>Nom Prénom</th><th>Classe</th><th>Sexe</th></tr></thead><tbody>${part.map((e,i)=>
     `<tr><td>${off+i+1}</td><td class="nm">${esc(e.nom)}</td><td>${esc(c)}</td><td>${esc(e.sexe)}</td></tr>`).join("")}</tbody></table>`;
   return card("eleves",`Élèves de ${esc(c)} — ${E.length} élèves (${f} filles, ${E.length-f} garçons)`,
-    `<div class="cols">${table(E.slice(0,half),0)}${table(E.slice(half),half)}</div>
+    `<div class="cols liste">${table(E.slice(0,half),0)}${table(E.slice(half),half)}</div>
      <div class="row" style="margin-top:8px"><button class="btn small" data-a="import">🔁 Réimporter</button><button class="btn small danger" data-a="del-classe">Supprimer la classe</button></div>`);
 }
 
