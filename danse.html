@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EPS Joliot Curie - Danse</title>
+<meta name="theme-color" content="#7b2ff7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f3f2fb; --card:#fff; --ink:#1c2433; --muted:#6b7686; --border:#e1e3f0;
+  --brand:#7b2ff7; --brand-dark:#5a1fc2; --brand-light:#f0e8ff; --zebra:#eef1ff;
+  --i:#e02020; --f:#ffb000; --s:#14532d; --tb:#39ff14;
+  --radius:12px; --shadow:0 2px 10px rgba(30,40,70,.08);
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.3;}
+button,input,select,textarea{font-family:inherit;font-size:inherit;}
+button{cursor:pointer;}
+header{background:linear-gradient(120deg,#ff3d8b,var(--brand) 55%,var(--brand-dark));color:#fff;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+header h1{margin:0;font-size:18px;}
+header .sub{font-size:11px;opacity:.85;}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+#syncState{font-size:11.5px;font-weight:700;background:rgba(0,0,0,.2);border-radius:999px;padding:3px 10px;}
+main{padding:8px 10px 20px;max-width:1600px;margin:0 auto;}
+.btn{border:1px solid var(--border);background:#fff;color:var(--ink);padding:7px 12px;border-radius:9px;font-weight:600;font-size:12.5px;display:inline-block;}
+.btn:hover{border-color:var(--brand);}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand-dark);}
+.btn.danger{color:var(--i);border-color:var(--i);}
+.btn.ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4);}
+.btn.small{padding:4px 8px;font-size:11.5px;}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:5px;padding-bottom:2px;align-items:center;}
+.tab{white-space:nowrap;border:1px solid var(--border);background:#fff;border-radius:10px;padding:5px 14px;font-weight:800;font-size:14px;color:var(--ink);}
+.tab.on{background:var(--brand);color:#fff;border-color:var(--brand-dark);}
+.tabs.lvl1 .tab{border-radius:999px;font-size:16px;}
+.tabs.lvl2 .tab.on{background:#ff3d8b;border-color:#d6246d;}
+.tabs.lvl3 .tab.on{background:#00b8c4;border-color:#008a93;}
+.tabs.lvl4 .tab{font-size:13px;padding:6px 12px;}
+.tabs.lvl4 .tab.on{background:var(--ink);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:8px;overflow:hidden;}
+.card>h2{margin:0;padding:7px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--brand-dark);background:var(--brand-light);cursor:pointer;user-select:none;}
+.card>h2::before{content:"▾ ";}
+.card.closed>h2::before{content:"▸ ";}
+.card.closed>.body{display:none;}
+.body{padding:8px 10px;}
+.scroll{overflow-x:auto;}
+table{border-collapse:collapse;width:100%;}
+th,td{padding:3px 8px;text-align:left;border-bottom:1px solid var(--border);}
+th{font-size:11.5px;color:var(--muted);text-transform:uppercase;}
+tbody tr:nth-child(even){background:var(--zebra);}
+td.c,th.c{text-align:center;}
+.nm{font-weight:600;white-space:nowrap;}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start;}
+.cols.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));}
+.group{border:2px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;}
+.group h3{margin:0;padding:5px 10px;font-size:13px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.group.target{border-color:var(--brand);border-style:dashed;cursor:pointer;}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding:7px;}
+.chip{border:1px solid var(--border);border-radius:999px;padding:6px 11px;background:#fff;font-weight:600;font-size:13px;}
+.chip.sel{background:var(--brand);color:#fff;}
+.chip.out{opacity:.55;}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;background:#e5e7eb;color:#374151;}
+.badge.A{background:#374151;color:#fff;}
+.badge.D{background:#e9d8fd;color:#6b21a8;}
+.abs{border:1px solid var(--border);background:#fff;border-radius:7px;padding:4px 10px;font-weight:700;font-size:12px;}
+.abs.on.A{background:#374151;color:#fff;}
+.abs.on.D{background:#7c3aed;color:#fff;}
+.rate{display:inline-flex;gap:3px;}
+.r{width:34px;height:30px;border-radius:7px;border:2px solid var(--border);background:#fff;font-weight:800;font-size:12px;color:var(--muted);padding:0;}
+.r.on.TB,.lv.TB{background:var(--tb);border-color:#22c10a;color:#06310a;}
+.r.on.S,.lv.S{background:var(--s);border-color:var(--s);color:#fff;}
+.r.on.F,.lv.F{background:var(--f);border-color:#d99200;color:#3a2600;}
+.r.on.I,.lv.I{background:var(--i);border-color:var(--i);color:#fff;}
+.lv{display:inline-block;min-width:28px;text-align:center;border-radius:5px;padding:1px 5px;font-weight:800;font-size:12px;}
+.hint{font-size:12px;color:var(--muted);margin:4px 0;}
+.empty{text-align:center;color:var(--muted);padding:24px;}
+input[type=text],input[type=date],input[type=number],input[type=password],textarea,select{border:1px solid var(--border);border-radius:7px;padding:5px 8px;background:#fff;}
+.pts{width:62px;text-align:center;}
+.crit{border:1px solid var(--border);border-radius:10px;padding:8px;}
+.crit .line{display:flex;gap:6px;align-items:center;margin-top:4px;}
+.crit .line input[type=text]{flex:1;min-width:0;}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.docs img{width:100%;border-radius:8px;border:1px solid var(--border);}
+#modal{position:fixed;inset:0;background:rgba(20,24,40,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:14px;}
+#modal.open{display:flex;}
+#modal .box{background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:90vh;overflow:auto;padding:16px;}
+#modal h3{margin:0 0 10px;}
+#modal label{display:block;margin:6px 0;}
+#modal textarea,#modal input[type=text],#modal input[type=password]{width:100%;}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
+@media (max-width:700px){
+  header h1{font-size:15px;}
+  .tab,.tabs.lvl1 .tab{font-size:13px;padding:7px 10px;}
+  th,td{padding:3px 4px;}
+  .r{width:30px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>💃 EPS Joliot Curie - Danse</h1>
+    <div class="sub">Version 06/12/2026-1</div>
+  </div>
+  <div class="toolbar">
+    <span id="syncState">Synchro non configurée</span>
+    <button class="btn ghost" data-a="sync">🔄 Synchroniser</button>
+    <button class="btn ghost" data-a="import">⬇️ Importer une classe</button>
+    <button class="btn ghost" data-a="excel">📊 Excel</button>
+    <button class="btn ghost" data-a="settings">⚙️ Réglages</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+<footer id="saved"></footer>
+<script src="lib/xlsx.full.min.js"></script>
+<script>
+"use strict";
+const DATA_KEY="danse-data-v1", UI_KEY="danse-ui-v1", CFG_KEY="danse-sync-v1";
+const SHEET_URL="https://docs.google.com/spreadsheets/d/1_dHTRrV6wLmevEgy3ndJdp3BSTmsaJ-jh_Ie4iOAhMk/edit?gid=0#gid=0";
+const SYNC_PATH="data/danse-sync.json", DOC_DIR="data/danse-docs/";
+const LEVELS=["TB","S","F","I"];
+
+/* ========= Données : enregistrements {v:valeur, t:horodatage} ; v=null = supprimé =========
+   cl|classe            classe importée
+   el|classe|élève      {nom, sexe}
+   se|classe|séance     {num, date, crit:[{id,nom,desc:{},pts:{}}], groupes:n}
+   pr|séance|élève      "A" (absent) ou "D" (dispensé)
+   gr|séance|élève      numéro de groupe
+   no|séance|élève|crit niveau TB/S/F/I
+   doc|id               {nom, type}
+   La séance d'id "final-<classe>" est l'évaluation finale. */
+function readJSON(k,def){try{return JSON.parse(localStorage.getItem(k))||def;}catch(e){return def;}}
+let DB=readJSON(DATA_KEY,{});
+let UI=readJSON(UI_KEY,{tab:null,sub:"eleves",seance:{},view:{},closed:{},hidden:{}});
+const get=k=>DB[k]&&DB[k].v!==null?DB[k].v:null;
+function put(k,v){
+  const old=DB[k];
+  DB[k]={v:v,t:Math.max(Date.now(),old?old.t+1:0)};
+}
+function save(){
+  try{localStorage.setItem(DATA_KEY,JSON.stringify(DB));}
+  catch(e){alert("Enregistrement impossible : mémoire du navigateur pleine.");return;}
+  document.getElementById("saved").textContent="💾 Enregistré à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  schedulePush();
+}
+const saveUI=()=>localStorage.setItem(UI_KEY,JSON.stringify(UI));
+const list=prefix=>Object.keys(DB).filter(k=>k.startsWith(prefix)&&DB[k].v!==null).map(k=>({key:k,id:k.slice(prefix.length),v:DB[k].v}));
+
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const frDate=d=>d?d.split("-").reverse().join("/"):"";
+const num=n=>String(Math.round(n*100)/100).replace(".",",");
+
+const classes=()=>list("cl|").map(x=>x.id).sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
+const eleves=c=>list("el|"+c+"|").map(x=>Object.assign({id:x.id},x.v)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+const seances=c=>list("se|"+c+"|").filter(x=>!x.id.startsWith("final-")).map(x=>Object.assign({id:x.id},x.v)).sort((a,b)=>a.num-b.num);
+
+/* ===== Critères ===== */
+function critere(id,nom,tb,s,f,i){return {id:id,nom:nom,desc:{TB:tb,S:s,F:f,I:i},pts:{TB:10,S:7.5,F:5,I:2.5}};}
+const concentration=()=>critere("conc","Concentration","Tout le temps","Souvent","Parfois","Jamais");
+const memo1=()=>critere("memo","Mémorisation","3 × 8 temps maîtrisés","2 × 8 temps maîtrisés","1 × 8 temps maîtrisés","0 × 8 temps maîtrisés");
+const memo2=()=>critere("memo","Mémorisation","5 × 8 temps maîtrisés","3-4 × 8 temps maîtrisés","1-2 × 8 temps maîtrisés","0 × 8 temps maîtrisés");
+
+function noteDe(se,eid){
+  let total=0,max=0,n=0;
+  se.crit.forEach(c=>{
+    max+=Math.max(...LEVELS.map(l=>+c.pts[l]||0));
+    const l=get("no|"+se.id+"|"+eid+"|"+c.id);
+    if(l){total+=+c.pts[l]||0;n++;}
+  });
+  const statut=get("pr|"+se.id+"|"+eid);
+  return {statut:statut,total:total,max:max,n:n,complet:n===se.crit.length&&n>0};
+}
+function noteTexte(se,eid){
+  const x=noteDe(se,eid);
+  if(x.statut) return `<span class="badge ${x.statut}">${x.statut==="A"?"Abs":"Disp"}</span>`;
+  if(!x.n) return "–";
+  return `<b>${num(x.total)}</b>/${num(x.max)}${x.complet?"":" *"}`;
+}
+
+/* ===== Affichage ===== */
+function card(key,titre,html){
+  return `<section class="card${UI.closed[key]?" closed":""}"><h2 data-a="fold" data-k="${esc(key)}">${titre}</h2><div class="body">${html}</div></section>`;
+}
+/* Barre d'onglets : un clic sur l'onglet actif masque / réaffiche son contenu. */
+function tabs(level,items,active,bar){
+  return `<div class="tabs lvl${level}">`+items.map(([id,label])=>
+    `<button class="tab${id===active?" on":""}" data-a="tab" data-bar="${bar}" data-id="${esc(id)}">${label}${id===active&&UI.hidden[bar]?" ▸":""}</button>`).join("")+`</div>`;
+}
+function render(){
+  const cls=classes();
+  if(UI.tab!=="docs"&&!cls.includes(UI.tab)) UI.tab=cls[0]||null;
+  const top=cls.map(c=>[c,esc(c)]).concat([["docs","📎 Évaluations"]]);
+  let h=tabs(1,top,UI.tab,"top");
+  if(!UI.hidden.top){
+    if(UI.tab==="docs") h+=viewDocs();
+    else if(UI.tab) h+=viewClasse(UI.tab);
+    else h+=`<div class="empty">Aucune classe importée.<br><br><button class="btn primary" data-a="import">⬇️ Importer une classe de 6ème</button></div>`;
+  }
+  document.getElementById("app").innerHTML=h;
+}
+function viewClasse(c){
+  let h=tabs(2,[["eleves","👥 Élèves de la classe"],["seances","📅 Séances"],["finale","🏁 Évaluation finale"],["recap","📊 Récap classe"]],UI.sub,"sub");
+  if(UI.hidden.sub) return h;
+  return h+({eleves:viewEleves,seances:viewSeances,finale:viewFinale,recap:viewRecap}[UI.sub])(c);
+}
+function viewEleves(c){
+  const E=eleves(c);
+  const f=E.filter(e=>/^f/i.test(e.sexe)).length;
+  const half=Math.ceil(E.length/2);
+  const table=(part,off)=>`<table><thead><tr><th>#</th><th>Nom Prénom</th><th>Classe</th><th>Sexe</th></tr></thead><tbody>${part.map((e,i)=>
+    `<tr><td>${off+i+1}</td><td class="nm">${esc(e.nom)}</td><td>${esc(c)}</td><td>${esc(e.sexe)}</td></tr>`).join("")}</tbody></table>`;
+  return card("eleves",`Élèves de ${esc(c)} — ${E.length} élèves (${f} filles, ${E.length-f} garçons)`,
+    `<div class="cols">${table(E.slice(0,half),0)}${table(E.slice(half),half)}</div>
+     <div class="row" style="margin-top:8px"><button class="btn small" data-a="import">🔁 Réimporter</button><button class="btn small danger" data-a="del-classe">Supprimer la classe</button></div>`);
+}
+
+function viewSeances(c){
+  const S=seances(c), t=today();
+  const avenir=S.filter(s=>s.date>=t), passees=S.filter(s=>s.date<t);
+  let cur=UI.seance[c];
+  if(cur!=="archives"&&!S.some(s=>s.id===cur)) cur=avenir.length?avenir[0].id:null;
+  const current=S.find(s=>s.id===cur);
+  const enArchive=cur==="archives"||(current&&current.date<t);
+  const items=avenir.map(s=>[s.id,`Séance ${s.num} · ${frDate(s.date)}`]);
+  items.push(["archives",`📂 Archives (${passees.length})`]);
+  let h=`<div class="row" style="align-items:flex-start">${tabs(3,items,enArchive?"archives":cur,"seance")}<button class="btn primary" data-a="new-seance">+ Nouvelle séance</button></div>`;
+  if(UI.hidden.seance) return h;
+  if(enArchive){
+    h+=passees.length?tabs(4,passees.map(s=>[s.id,`Séance ${s.num} · ${frDate(s.date)}`]),cur,"seance"):`<div class="empty">Aucune séance passée.</div>`;
+  }
+  if(!current) return h+(cur==="archives"?"":`<div class="empty">Aucune séance à venir. Créez une nouvelle séance ou ouvrez les archives.</div>`);
+  const view=UI.view.s||"presence";
+  h+=`<div class="row" style="margin-bottom:8px"><b>Séance ${current.num}</b><input type="date" data-c="date" data-s="${current.id}" value="${current.date}"><button class="btn small danger" data-a="del-seance" data-s="${current.id}">🗑 Supprimer</button></div>`;
+  const presents=eleves(c).filter(e=>!get("pr|"+current.id+"|"+e.id)).length;
+  h+=tabs(3,[["presence",`👥 Présences / groupes (${presents} présents)`],["eval","🏅 Éval de séance"],["notes","📝 Notes de séance"]],view,"view");
+  if(UI.hidden.view) return h;
+  if(view==="presence") h+=viewPresence(c,current)+viewGroupes(c,current);
+  else if(view==="eval") h+=viewCriteres(c,current)+viewEval(c,current);
+  else h+=viewNotes(c,current);
+  return h;
+}
+function viewPresence(c,se){
+  const E=eleves(c);
+  const nA=E.filter(e=>get("pr|"+se.id+"|"+e.id)==="A").length, nD=E.filter(e=>get("pr|"+se.id+"|"+e.id)==="D").length;
+  return card("presence",`Présence — ${E.length-nA-nD} présents · ${nA} absents · ${nD} dispensés`,
+    `<div class="cols">${E.map((e,i)=>{
+      const p=get("pr|"+se.id+"|"+e.id);
+      const b=(v,l)=>`<button class="abs ${v}${p===v?" on":""}" data-a="pres" data-s="${se.id}" data-e="${e.id}" data-v="${v}">${l}</button>`;
+      return `<div class="row" style="flex-wrap:nowrap;justify-content:space-between;padding:3px 8px;border-radius:7px;background:${i%2?"var(--zebra)":"#fff"}"><span class="nm" style="overflow:hidden;text-overflow:ellipsis">${esc(e.nom)}</span><span class="row" style="flex-wrap:nowrap;gap:4px">${b("A","Abs")}${b("D","Disp")}</span></div>`;
+    }).join("")}</div>`);
+}
+let selected=null; // élève en cours de placement
+function groupesDe(c,se){
+  const E=eleves(c);
+  const G=Array.from({length:se.groupes||0},(_,i)=>({n:i+1,m:[]}));
+  const libres=[];
+  E.forEach(e=>{
+    const g=get("gr|"+se.id+"|"+e.id);
+    if(g&&G[g-1]) G[g-1].m.push(e); else libres.push(e);
+  });
+  return {G:G,libres:libres};
+}
+const statutBadge=(se,eid)=>{const p=get("pr|"+se.id+"|"+eid);return p?` <span class="badge ${p}">${p==="A"?"Abs":"Disp"}</span>`:"";};
+function viewGroupes(c,se){
+  const {G,libres}=groupesDe(c,se);
+  const chip=e=>`<button class="chip${selected===e.id?" sel":""}${get("pr|"+se.id+"|"+e.id)?" out":""}" data-a="pick" data-e="${e.id}">${esc(e.nom)}${statutBadge(se,e.id)}</button>`;
+  const aPlacer=libres.filter(e=>!get("pr|"+se.id+"|"+e.id));
+  const target=selected?" target":"";
+  return card("groupes",`Groupes — ${G.length} groupe(s)`,
+    `<div class="hint">Touchez un ou une élève, puis le groupe de destination. Les groupes sont repris à la séance suivante.</div>
+     <div class="group${target}" data-a="drop" data-s="${se.id}" data-g="0" style="margin-bottom:8px"><h3>À placer (${aPlacer.length})</h3><div class="chips">${aPlacer.map(chip).join("")||'<span class="hint">Tous les élèves présents sont placés.</span>'}</div></div>
+     <div class="cols">${G.map(g=>`<div class="group${target}" data-a="drop" data-s="${se.id}" data-g="${g.n}"><h3>Groupe ${g.n} (${g.m.filter(e=>!get("pr|"+se.id+"|"+e.id)).length})<button class="btn small" data-a="del-group" data-s="${se.id}" data-g="${g.n}">🗑</button></h3><div class="chips">${g.m.map(chip).join("")}</div></div>`).join("")}</div>
+     <button class="btn primary" style="margin-top:8px" data-a="add-group" data-s="${se.id}">+ Nouveau groupe</button>`);
+}
+function viewCriteres(c,se){
+  const key="crit-"+(se.id.startsWith("final-")?"finale":"seance");
+  if(UI.closed[key]===undefined) UI.closed[key]=true;
+  return card(key,"Critères et barème (modifiables)",
+    `<div class="cols">${se.crit.map((k,i)=>`<div class="crit">
+      <div class="line"><input type="text" data-c="crit-nom" data-s="${se.id}" data-i="${i}" value="${esc(k.nom)}"><button class="btn small danger" data-a="del-crit" data-s="${se.id}" data-i="${i}">🗑</button></div>
+      ${LEVELS.map(l=>`<div class="line"><span class="lv ${l}">${l}</span><input type="text" data-c="crit-desc" data-s="${se.id}" data-i="${i}" data-l="${l}" value="${esc(k.desc[l])}"><input type="number" step="0.5" min="0" class="pts" data-c="crit-pts" data-s="${se.id}" data-i="${i}" data-l="${l}" value="${k.pts[l]}"> pt</div>`).join("")}
+    </div>`).join("")}</div><button class="btn small" style="margin-top:8px" data-a="add-crit" data-s="${se.id}">+ Ajouter un critère</button>`);
+}
+function viewEval(c,se){
+  const {G,libres}=groupesDe(c,se);
+  const blocs=G.filter(g=>g.m.length).map(g=>["Groupe "+g.n,g.m]);
+  if(libres.length) blocs.push([G.length?"Sans groupe":"Classe entière",libres]);
+  const rappel=se.crit.map(k=>`<div class="hint"><b>${esc(k.nom)}</b> : ${LEVELS.map(l=>`<span class="lv ${l}">${l}</span> ${esc(k.desc[l])}`).join(" · ")}</div>`).join("");
+  return rappel+`<div class="cols wide">${blocs.map(([titre,m])=>`<div class="group"><h3>${titre}</h3><div class="scroll"><table>
+    <thead><tr><th>Élève</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}<th class="c">Note</th></tr></thead>
+    <tbody>${m.map(e=>{
+      const p=get("pr|"+se.id+"|"+e.id);
+      const cells=p?`<td class="c" colspan="${se.crit.length||1}"><span class="badge ${p}">${p==="A"?"Absent·e":"Dispensé·e"}</span></td>`
+        :se.crit.map(k=>{const v=get("no|"+se.id+"|"+e.id+"|"+k.id);
+          return `<td class="c"><span class="rate">${LEVELS.map(l=>`<button class="r ${l}${v===l?" on":""}" data-a="rate" data-s="${se.id}" data-e="${e.id}" data-k="${k.id}" data-v="${l}" title="${esc(k.desc[l])}">${l}</button>`).join("")}</span></td>`;}).join("");
+      return `<tr><td class="nm">${esc(e.nom)}</td>${cells}<td class="c">${p?"–":noteTexte(se,e.id)}</td></tr>`;
+    }).join("")}</tbody></table></div></div>`).join("")}</div>`;
+}
+function viewNotes(c,se){
+  const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td><td>${get("gr|"+se.id+"|"+e.id)||"–"}</td>${se.crit.map(k=>{
+    const v=get("no|"+se.id+"|"+e.id+"|"+k.id), p=get("pr|"+se.id+"|"+e.id);
+    return `<td class="c">${!p&&v?`<span class="lv ${v}">${v}</span>`:"–"}</td>`;}).join("")}<td class="c">${noteTexte(se,e.id)}</td></tr>`).join("");
+  return card("notes","Notes de séance",`<div class="scroll"><table><thead><tr><th>Élève</th><th>Gr.</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}<th class="c">Note</th></tr></thead><tbody>${rows}</tbody></table></div><div class="hint">* note incomplète : tous les critères ne sont pas évalués.</div>`);
+}
+
+function finale(c){
+  const id="final-"+c, v=get("se|"+c+"|"+id);
+  return v?Object.assign({id:id},v):null;
+}
+function viewFinale(c){
+  const f=finale(c);
+  if(!f) return `<div class="empty">L'évaluation finale reprend les derniers groupes et critères.<br><br><button class="btn primary" data-a="new-finale">Créer l'évaluation finale</button></div>`;
+  const view=UI.view.f||"eval";
+  let h=`<div class="row" style="margin-bottom:8px"><b>Évaluation finale</b><input type="date" data-c="date" data-s="${f.id}" value="${f.date}"></div>`;
+  h+=tabs(3,[["presence","👥 Présences / groupes"],["eval","🏅 Évaluation"],["notes","📝 Notes"]],view,"fview");
+  if(UI.hidden.fview) return h;
+  if(view==="presence") return h+viewPresence(c,f)+viewGroupes(c,f);
+  if(view==="notes") return h+viewNotes(c,f);
+  return h+viewCriteres(c,f)+viewEval(c,f);
+}
+function moyenne20(S,eid){
+  const notes=S.map(s=>noteDe(s,eid)).filter(x=>x.complet&&!x.statut&&x.max);
+  return notes.length?num(notes.reduce((a,x)=>a+x.total/x.max*20,0)/notes.length):"–";
+}
+function viewRecap(c){
+  const S=seances(c), f=finale(c);
+  const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td>${S.map(s=>`<td class="c">${noteTexte(s,e.id)}</td>`).join("")}<td class="c"><b>${moyenne20(S,e.id)}</b></td><td class="c">${f?noteTexte(f,e.id):"–"}</td></tr>`).join("");
+  return card("recap","Récapitulatif de la classe",`<div class="scroll"><table><thead><tr><th>Élève</th>${S.map(s=>`<th class="c">S${s.num}<br>${frDate(s.date).slice(0,5)}</th>`).join("")}<th class="c">Moy. séances /20</th><th class="c">Éval finale</th></tr></thead><tbody>${rows}</tbody></table></div><button class="btn primary" style="margin-top:8px" data-a="excel">📊 Exporter en Excel</button>`);
+}
+
+/* ===== Documents (IndexedDB) ===== */
+let idbP=null;
+function idb(){
+  return idbP||(idbP=new Promise((ok,ko)=>{
+    const r=indexedDB.open("danse-docs",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("f");
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);
+  }));
+}
+async function idbReq(mode,fn){
+  const db=await idb();
+  return new Promise((ok,ko)=>{const r=fn(db.transaction("f",mode).objectStore("f"));r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});
+}
+const fileGet=id=>idbReq("readonly",s=>s.get(id));
+const filePut=(id,d)=>idbReq("readwrite",s=>s.put(d,id));
+const fileDel=id=>idbReq("readwrite",s=>s.delete(id));
+function viewDocs(){
+  const D=list("doc|");
+  setTimeout(fillDocs,0);
+  return card("docs-add","Importer des images ou des PDF",`<input type="file" accept="image/*,application/pdf" multiple data-c="docs"><div class="hint">Documents expliquant les critères d'évaluation (8 Mo maximum par fichier).</div>`)+
+    (D.length?`<div class="cols docs">${D.map(d=>card("doc-"+d.id,esc(d.v.nom),`<div data-doc="${d.id}" data-type="${esc(d.v.type)}" class="hint">Chargement…</div><div class="row" style="margin-top:6px"><button class="btn small primary" data-a="open-doc" data-id="${d.id}">Ouvrir</button><button class="btn small danger" data-a="del-doc" data-id="${d.id}">Supprimer</button></div>`)).join("")}</div>`:`<div class="empty">Aucun document.</div>`);
+}
+async function fillDocs(){
+  for(const el of document.querySelectorAll("[data-doc]")){
+    const data=await fileGet(el.dataset.doc);
+    if(!data) el.textContent="Fichier pas encore reçu sur cet appareil : synchronisez.";
+    else el.innerHTML=el.dataset.type.startsWith("image/")?`<img src="${data}" alt="">`:"📄 Document PDF — touchez « Ouvrir ».";
+  }
+}
+const readAsDataURL=file=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(file);});
+async function addDocs(files){
+  for(const file of files){
+    if(file.size>8*1024*1024){alert(file.name+" dépasse 8 Mo.");continue;}
+    const id=uid();
+    await filePut(id,await readAsDataURL(file));
+    put("doc|"+id,{nom:file.name,type:file.type});
+  }
+  save();render();
+}
+async function openDoc(id){
+  const data=await fileGet(id), meta=get("doc|"+id);
+  if(!data){alert("Fichier pas encore reçu : synchronisez.");return;}
+  const url=URL.createObjectURL(await (await fetch(data)).blob());
+  const a=document.createElement("a");
+  a.href=url;a.target="_blank";
+  if(meta.type!=="application/pdf") a.download=meta.nom;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+/* ===== Import des classes ===== */
+function parseRows(text){
+  const first=text.split(/\r?\n/)[0]||"";
+  const sep=first.includes("\t")?"\t":first.includes(";")?";":",";
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=ch;}
+    else if(ch==='"') q=true;
+    else if(ch===sep){row.push(cell.trim());cell="";}
+    else if(ch==="\n"){row.push(cell.trim());rows.push(row);row=[];cell="";}
+    else if(ch!=="\r") cell+=ch;
+  }
+  if(cell||row.length){row.push(cell.trim());rows.push(row);}
+  return rows;
+}
+function parseEleves(text){
+  const rows=parseRows(text.replace(/^﻿/,"")).filter(r=>r.some(x=>x));
+  if(!rows.length) return {};
+  const head=rows[0].map(slug);
+  let iN=head.indexOf("nom"),iP=head.indexOf("prenom"),iC=head.indexOf("classe"),iS=head.indexOf("sexe");
+  let start=1;
+  if(iC<0){iN=0;iP=1;iC=2;iS=3;start=0;}
+  if(iN<0) iN=head.indexOf("nom-prenom");
+  const out={};
+  rows.slice(start).forEach(r=>{
+    const classe=(r[iC]||"").toUpperCase().replace(/\s+/g,"");
+    const nom=[r[iN],iP>=0?r[iP]:""].filter(Boolean).join(" ").trim();
+    if(!/^6/.test(classe)||!nom) return;
+    (out[classe]=out[classe]||[]).push({nom:nom,sexe:r[iS]||""});
+  });
+  return out;
+}
+/* Identifiant déduit du nom : un ré-import retrouve l'élève et toutes ses notes. */
+function planImport(c,liste){
+  const seen={},next={};
+  liste.forEach(e=>{let id=slug(e.nom);seen[id]=(seen[id]||0)+1;if(seen[id]>1) id+="-"+seen[id];next[id]=e;});
+  const cur=eleves(c);
+  return {next:next,partis:cur.filter(e=>!next[e.id]),nouveaux:Object.keys(next).filter(id=>!get("el|"+c+"|"+id)).length};
+}
+function applyImport(c,liste,retirer){
+  const p=planImport(c,liste);
+  if(!get("cl|"+c)) put("cl|"+c,{});
+  Object.entries(p.next).forEach(([id,e])=>{
+    const old=get("el|"+c+"|"+id);
+    if(!old||old.nom!==e.nom||old.sexe!==e.sexe) put("el|"+c+"|"+id,e);
+  });
+  if(retirer) p.partis.forEach(e=>put("el|"+c+"|"+e.id,null));
+}
+let importData={};
+function modal(html){document.getElementById("modalBox").innerHTML=html;document.getElementById("modal").classList.add("open");}
+const closeModal=()=>document.getElementById("modal").classList.remove("open");
+function openImport(){
+  modal(`<h3>Importer une classe de 6ème</h3>
+    <label>Lien du Google Sheet<input type="text" id="sheetUrl" value="${esc(localStorage.getItem("danse-sheet")||SHEET_URL)}"></label>
+    <button class="btn primary" data-a="load-sheet">Charger depuis le Google Sheet</button>
+    <label>… ou fichier CSV <input type="file" accept=".csv,.tsv,.txt" data-c="csv"></label>
+    <label>… ou coller les colonnes Nom, Prénom, Classe, Sexe<textarea id="paste" rows="3"></textarea></label>
+    <button class="btn" data-a="load-paste">Lire le texte collé</button>
+    <div id="importList" style="margin-top:10px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">Fermer</button></div>`);
+}
+function showClasses(text){
+  importData=parseEleves(text);
+  const names=Object.keys(importData).sort();
+  document.getElementById("importList").innerHTML=names.length?
+    `<b>Classes à importer :</b>${names.map(c=>`<label><input type="checkbox" class="pickClass" value="${esc(c)}"> ${esc(c)} — ${importData[c].length} élèves${get("cl|"+c)!==null?" (déjà importée : mise à jour)":""}</label>`).join("")}<button class="btn primary" data-a="do-import">Importer la sélection</button>`
+    :`<div class="hint">Aucune classe de 6ème trouvée.</div>`;
+}
+async function loadSheet(){
+  const url=document.getElementById("sheetUrl").value.trim();
+  const m=url.match(/\/d\/([\w-]+)/);
+  if(!m){alert("Lien Google Sheet non reconnu.");return;}
+  localStorage.setItem("danse-sheet",url);
+  const gid=(url.match(/gid=(\d+)/)||[])[1]||"0";
+  document.getElementById("importList").textContent="Chargement…";
+  try{
+    const r=await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&gid=${gid}`);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    showClasses(await r.text());
+  }catch(e){
+    document.getElementById("importList").innerHTML=`<div class="hint">Chargement impossible (${esc(e.message)}). Vérifiez la connexion et le partage de la feuille, ou utilisez le fichier CSV / le collage.</div>`;
+  }
+}
+function doImport(){
+  const picked=[...document.querySelectorAll(".pickClass:checked")].map(x=>x.value);
+  if(!picked.length){alert("Cochez au moins une classe.");return;}
+  picked.forEach(c=>{
+    const p=planImport(c,importData[c]);
+    const retirer=p.partis.length>0&&confirm(`${c} : ces élèves ne sont plus dans la liste.\n\n${p.partis.map(e=>e.nom).join("\n")}\n\nOK = les retirer de la classe · Annuler = les conserver`);
+    applyImport(c,importData[c],retirer);
+  });
+  UI.tab=picked[0];UI.sub="eleves";UI.hidden={};
+  saveUI();save();closeModal();render();
+}
+
+/* ===== Séances ===== */
+function reprendreGroupes(c,prev,id){
+  if(!prev) return 0;
+  eleves(c).forEach(e=>{const g=get("gr|"+prev.id+"|"+e.id);if(g) put("gr|"+id+"|"+e.id,g);});
+  return prev.groupes||0;
+}
+const copie=o=>JSON.parse(JSON.stringify(o));
+function newSeance(c){
+  const S=seances(c), prev=S[S.length-1], n=prev?prev.num+1:1, id=uid();
+  const crit=n===1?[memo1(),concentration()]:n===2?[memo2(),concentration()]:copie(prev.crit);
+  put("se|"+c+"|"+id,{num:n,date:today(),crit:crit,groupes:reprendreGroupes(c,prev,id)});
+  UI.seance[c]=id;UI.view.s="presence";UI.hidden={};
+}
+function newFinale(c){
+  const S=seances(c), prev=S[S.length-1], id="final-"+c;
+  put("se|"+c+"|"+id,{num:0,date:today(),crit:prev?copie(prev.crit):[memo2(),concentration()],groupes:reprendreGroupes(c,prev,id)});
+}
+function editSeance(c,id,fn){
+  const k="se|"+c+"|"+id, v=copie(get(k));
+  fn(v);put(k,v);
+}
+
+/* ===== Export Excel / sauvegarde ===== */
+function buildWorkbook(){
+  const wb=XLSX.utils.book_new();
+  classes().forEach(c=>{
+    const S=seances(c), f=finale(c);
+    const all=S.concat(f?[f]:[]);
+    const label=s=>s.id.startsWith("final-")?"Finale":"S"+s.num;
+    const head=["Nom Prénom","Classe","Sexe"];
+    all.forEach(s=>{s.crit.forEach(k=>head.push(`${label(s)} ${frDate(s.date)} - ${k.nom}`));head.push(`${label(s)} - Note /${num(noteDe(s,"").max)}`);});
+    head.push("Moyenne séances /20");
+    const rows=eleves(c).map(e=>{
+      const r=[e.nom,c,e.sexe];
+      all.forEach(s=>{
+        const x=noteDe(s,e.id), st=x.statut==="A"?"Abs":x.statut==="D"?"Disp":null;
+        s.crit.forEach(k=>r.push(st||get("no|"+s.id+"|"+e.id+"|"+k.id)||""));
+        r.push(st||(x.n?x.total:""));
+      });
+      const m=moyenne20(S,e.id);
+      r.push(m==="–"?"":+m.replace(",","."));
+      return r;
+    });
+    const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));
+    ws["!cols"]=head.map((h,i)=>({wch:i?Math.max(8,Math.min(h.length,34)):30}));
+    XLSX.utils.book_append_sheet(wb,ws,c.replace(/[\\\/?*\[\]:]/g,"").slice(0,31));
+  });
+  return wb;
+}
+function exportExcel(){
+  if(!classes().length){alert("Importez d'abord une classe.");return;}
+  XLSX.writeFile(buildWorkbook(),`danse_notes_${today()}.xlsx`);
+}
+async function exportBackup(){
+  const files={};
+  for(const d of list("doc|")){const f=await fileGet(d.id);if(f) files[d.id]=f;}
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"danse",records:DB,files:files})],{type:"application/json"}));
+  a.download=`danse_sauvegarde_${today()}.json`;
+  a.click();
+}
+async function restoreBackup(file){
+  try{
+    const j=JSON.parse(await file.text());
+    if(j.app!=="danse") throw new Error("ce fichier n'est pas une sauvegarde Danse");
+    for(const [id,d] of Object.entries(j.files||{})) await filePut(id,d);
+    merge(j.records);save();closeModal();render();
+    alert("Sauvegarde fusionnée avec les données de l'appareil.");
+  }catch(e){alert("Restauration impossible : "+e.message);}
+}
+
+/* ===== Synchronisation GitHub ===== */
+const cfg=()=>readJSON(CFG_KEY,null);
+const newer=(a,b)=>!b||a.t>b.t;
+function merge(remote){
+  let changed=false;
+  Object.entries(remote||{}).forEach(([k,r])=>{if(newer(r,DB[k])){DB[k]=r;changed=true;}});
+  return changed;
+}
+const ahead=remote=>Object.entries(DB).some(([k,r])=>newer(r,remote[k]));
+function status(t){document.getElementById("syncState").textContent=t;}
+const api=(c,path)=>`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/${path}`;
+async function gh(c,path,opts,raw){
+  return fetch(api(c,path),Object.assign({cache:"no-store"},opts,{headers:{Authorization:"Bearer "+c.token,Accept:raw?"application/vnd.github.raw+json":"application/vnd.github+json"}}));
+}
+function b64(text){
+  const bytes=new TextEncoder().encode(text);let s="";
+  for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(s);
+}
+const ref=c=>"?ref="+encodeURIComponent(c.branch||"main");
+async function remoteMeta(c,path){
+  const r=await gh(c,"contents/"+path+ref(c));
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error("GitHub HTTP "+r.status);
+  return r.json();
+}
+async function remoteText(c,sha){
+  const r=await gh(c,"git/blobs/"+sha,{},true);
+  if(!r.ok) throw new Error("GitHub HTTP "+r.status);
+  return r.text();
+}
+const writeRemote=(c,path,text,sha)=>gh(c,"contents/"+path,{method:"PUT",body:JSON.stringify({message:"Synchro Danse",content:b64(text),branch:c.branch||"main",sha:sha||undefined})});
+async function syncDocs(c){
+  for(const k of Object.keys(DB).filter(k=>k.startsWith("doc|"))){
+    const id=k.slice(4), local=await fileGet(id);
+    if(DB[k].v===null){if(local) await fileDel(id);continue;}
+    const done=readJSON("danse-sent",{});
+    if(local&&done[id]) continue;
+    const meta=await remoteMeta(c,DOC_DIR+id+".txt");
+    if(!local){
+      if(meta) await filePut(id,await remoteText(c,meta.sha));
+      else continue;
+    }else if(!meta){
+      const r=await writeRemote(c,DOC_DIR+id+".txt",local);
+      if(!r.ok) throw new Error("envoi du document : HTTP "+r.status);
+    }
+    done[id]=1;localStorage.setItem("danse-sent",JSON.stringify(done));
+  }
+}
+let syncing=false,again=false,timer=null;
+async function sync(){
+  const c=cfg();
+  if(!c||!c.token){status("Synchro non configurée");return;}
+  if(!navigator.onLine){status("📴 Hors ligne");return;}
+  if(syncing){again=true;return;}
+  syncing=true;status("⏳ Synchronisation…");
+  try{
+    let changed=false,ok=false;
+    for(let essai=0;essai<4&&!ok;essai++){
+      const meta=await remoteMeta(c,SYNC_PATH);
+      const remote=meta?JSON.parse(await remoteText(c,meta.sha)).records||{}:{};
+      if(merge(remote)){changed=true;localStorage.setItem(DATA_KEY,JSON.stringify(DB));}
+      if(!ahead(remote)){ok=true;break;}
+      const r=await writeRemote(c,SYNC_PATH,JSON.stringify({records:DB}),meta&&meta.sha);
+      if(r.ok) ok=true;
+      else if(r.status!==409&&r.status!==422) throw new Error("GitHub HTTP "+r.status);
+    }
+    if(!ok) throw new Error("conflit persistant, réessayez");
+    await syncDocs(c);
+    // Ne pas réafficher pendant une saisie : le prochain affichage montrera les nouveautés.
+    const a=document.activeElement;
+    if((changed||UI.tab==="docs")&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))) render();
+    status("✅ Synchronisé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}));
+  }catch(e){
+    status(navigator.onLine?"⚠️ Erreur de synchro : "+e.message:"📴 Hors ligne");
+  }finally{
+    syncing=false;
+    if(again){again=false;schedulePush();}
+  }
+}
+function schedulePush(){clearTimeout(timer);timer=setTimeout(sync,3000);}
+function openSettings(){
+  const c=cfg()||{owner:"epscrozier69",repo:"danse",branch:"main",token:""};
+  modal(`<h3>Réglages</h3><b>Synchronisation GitHub</b>
+    <label>Jeton d'accès (fine-grained, limité à ce dépôt)<input type="password" id="cToken" value="${esc(c.token)}" autocomplete="off"></label>
+    <label>Compte GitHub<input type="text" id="cOwner" value="${esc(c.owner)}"></label>
+    <label>Dépôt<input type="text" id="cRepo" value="${esc(c.repo)}"></label>
+    <label>Branche<input type="text" id="cBranch" value="${esc(c.branch)}"></label>
+    <div class="hint">Le jeton reste sur cet appareil. Si le dépôt est public, les noms d'élèves synchronisés sont lisibles par tous.</div>
+    <button class="btn primary" data-a="save-cfg">Enregistrer et synchroniser</button>
+    <hr><b>Sauvegarde</b>
+    <div class="row"><button class="btn" data-a="backup">💾 Exporter (JSON)</button><label class="btn">♻️ Restaurer <input type="file" accept=".json" data-c="restore"></label></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">Fermer</button></div>`);
+}
+
+/* ===== Événements ===== */
+document.addEventListener("click",ev=>{
+  const el=ev.target.closest("[data-a]");
+  if(!el) return;
+  const a=el.dataset.a, d=el.dataset, c=UI.tab;
+  let changed=false;
+  if(a==="fold") UI.closed[d.k]=!UI.closed[d.k];
+  else if(a==="tab"){
+    const current=el.classList.contains("on");
+    if(current) UI.hidden[d.bar]=!UI.hidden[d.bar];
+    else{
+      UI.hidden[d.bar]=false;selected=null;
+      if(d.bar==="top") UI.tab=d.id;
+      else if(d.bar==="sub") UI.sub=d.id;
+      else if(d.bar==="seance") UI.seance[c]=d.id;
+      else if(d.bar==="view") UI.view.s=d.id;
+      else UI.view.f=d.id;
+    }
+  }
+  else if(a==="close") return closeModal();
+  else if(a==="import") return openImport();
+  else if(a==="load-sheet") return loadSheet();
+  else if(a==="load-paste") return showClasses(document.getElementById("paste").value);
+  else if(a==="do-import") return doImport();
+  else if(a==="settings") return openSettings();
+  else if(a==="sync") return cfg()?sync():openSettings();
+  else if(a==="save-cfg"){
+    const v=id=>document.getElementById(id).value.trim();
+    localStorage.setItem(CFG_KEY,JSON.stringify({token:v("cToken"),owner:v("cOwner"),repo:v("cRepo"),branch:v("cBranch")||"main"}));
+    localStorage.removeItem("danse-sent");
+    closeModal();sync();return;
+  }
+  else if(a==="backup") return exportBackup();
+  else if(a==="excel") return exportExcel();
+  else if(a==="open-doc") return openDoc(d.id);
+  else if(a==="del-doc"){if(!confirm("Supprimer ce document ?")) return;put("doc|"+d.id,null);fileDel(d.id);changed=true;}
+  else if(a==="del-classe"){
+    if(!confirm(`Supprimer la classe ${c}, ses élèves, séances et notes ?`)) return;
+    Object.keys(DB).filter(k=>k.startsWith("el|"+c+"|")||k.startsWith("se|"+c+"|")).forEach(k=>{
+      if(k.startsWith("se|")){
+        const sid=k.split("|")[2];
+        Object.keys(DB).filter(x=>/^(pr|gr|no)\|/.test(x)&&x.split("|")[1]===sid).forEach(x=>put(x,null));
+      }
+      put(k,null);
+    });
+    put("cl|"+c,null);changed=true;
+  }
+  else if(a==="new-seance"){newSeance(c);changed=true;}
+  else if(a==="new-finale"){newFinale(c);changed=true;}
+  else if(a==="del-seance"){if(!confirm("Supprimer cette séance et ses notes ?")) return;put("se|"+c+"|"+d.s,null);changed=true;}
+  else if(a==="pres"){
+    const k="pr|"+d.s+"|"+d.e;put(k,get(k)===d.v?null:d.v);changed=true;
+  }
+  else if(a==="rate"){
+    const k="no|"+d.s+"|"+d.e+"|"+d.k;put(k,get(k)===d.v?null:d.v);changed=true;
+  }
+  else if(a==="pick") selected=selected===d.e?null:d.e;
+  else if(a==="drop"){
+    if(!selected) return;
+    put("gr|"+d.s+"|"+selected,+d.g||null);selected=null;changed=true;
+  }
+  else if(a==="add-group"){
+    editSeance(c,d.s,v=>{v.groupes=(v.groupes||0)+1;if(selected) put("gr|"+d.s+"|"+selected,v.groupes);});
+    selected=null;changed=true;
+  }
+  else if(a==="del-group"){
+    const n=+d.g;
+    editSeance(c,d.s,v=>{v.groupes--;});
+    eleves(c).forEach(e=>{const k="gr|"+d.s+"|"+e.id,g=get(k);if(g===n) put(k,null);else if(g>n) put(k,g-1);});
+    changed=true;
+  }
+  else if(a==="add-crit"){editSeance(c,d.s,v=>v.crit.push(critere(uid(),"Nouveau critère","","","","")));changed=true;}
+  else if(a==="del-crit"){if(!confirm("Supprimer ce critère pour cette séance ?")) return;editSeance(c,d.s,v=>v.crit.splice(+d.i,1));changed=true;}
+  saveUI();
+  if(changed) save();
+  render();
+});
+document.addEventListener("change",ev=>{
+  const el=ev.target, d=el.dataset;
+  if(!d.c) return;
+  if(d.c==="docs") return addDocs([...el.files]);
+  if(d.c==="csv") return el.files[0]&&el.files[0].arrayBuffer().then(buf=>{
+    let t=new TextDecoder("utf-8").decode(buf);
+    if(t.includes("�")) t=new TextDecoder("windows-1252").decode(buf);
+    showClasses(t);
+  });
+  if(d.c==="restore") return el.files[0]&&restoreBackup(el.files[0]);
+  editSeance(UI.tab,d.s,v=>{
+    if(d.c==="date") v.date=el.value||v.date;
+    else if(d.c==="crit-nom") v.crit[+d.i].nom=el.value;
+    else if(d.c==="crit-desc") v.crit[+d.i].desc[d.l]=el.value;
+    else if(d.c==="crit-pts") v.crit[+d.i].pts[d.l]=+el.value||0;
+  });
+  save();
+  // Laisse le focus passer au champ suivant avant de réafficher.
+  if(d.c==="date") render();
+});
+
+window.addEventListener("online",sync);
+window.addEventListener("offline",()=>status("📴 Hors ligne"));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) sync();});
+render();
+sync();
+if("serviceWorker" in navigator&&location.protocol!=="file:") navigator.serviceWorker.register("./sw.js");
+</script>
+</body>
+</html>
