@@ -24,6 +24,7 @@ Attention : avec un dépôt public, les noms d'élèves synchronisés sont lisib
 ## 3. Se repérer
 
 - Onglets horizontaux : une classe par onglet, puis « 📎 Évaluations » (documents).
+- « Élèves de la classe » : un seul tableau, la classe sur deux colonnes (sexe : F / M).
 - Dans une classe : 👥 Élèves de la classe · 📅 Séances · 🏁 Évaluation finale · 📊 Récap classe.
 - Toucher **l'onglet déjà actif** masque son contenu ; le toucher à nouveau le réaffiche.
 - Toucher un **titre** (▾ / ▸) replie ou déplie le bloc.
