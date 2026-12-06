@@ -13,15 +13,15 @@ Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données loc
 - Statut par élève : présent, absent ou dispensé. Un absent / dispensé reste dans son groupe avec son statut et n'est pas noté.
 - Groupes repris de la séance précédente (numéro le plus élevé), modifiables.
 
-## 3. Critères et barème
+## 3. Critères
 - Séance 1 : Mémorisation (TB 3×8 temps, S 2×8, F 1×8, I 0) et Concentration (tout le temps, souvent, parfois, jamais).
 - Séance 2 : Mémorisation (TB 5×8, S 3-4×8, F 1-2×8, I 0) et Concentration.
 - Séances 3 et suivantes : copie des critères de la séance précédente, en attendant les critères définitifs.
-- Pour chaque séance : critères ajoutables, supprimables, libellés et points modifiables. Les textes sont informatifs ; la notation se fait par clic TB / S / F / I.
-- Barème par défaut (choix à valider) : par critère TB 10, S 7,5, F 5, I 2,5, soit 20 points avec deux critères.
+- Pour chaque séance : critères ajoutables, supprimables, libellés modifiables. Les textes sont informatifs ; la notation se fait par clic TB / S / F / I.
+- Barème fixe, non affiché : TB 100 %, S 75 %, F 50 %, I 25 % ; tous les critères ont le même poids.
 
 ## 4. Notes
-- Note = somme des points des niveaux cochés ; « * » si tous les critères ne sont pas évalués.
+- Note toujours sur 20, quel que soit le nombre de critères ; « * » si tous les critères ne sont pas évalués.
 - Évaluation finale : une par classe, reprend les groupes et critères de la dernière séance.
 - Moyenne des séances sur 20 : uniquement les notes complètes ; absences et dispenses exclues.
 

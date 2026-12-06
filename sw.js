@@ -1,5 +1,5 @@
 // Incrémenter la version à chaque modification de l'application.
-const CACHE = "danse-v2";
+const CACHE = "danse-v3";
 const SHELL = ["danse.html", "manifest.webmanifest", "lib/xlsx.full.min.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 

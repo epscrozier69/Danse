@@ -106,7 +106,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 06/12/2026-2</div>
+    <div class="sub">Version 06/12/2026-3</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -178,7 +178,7 @@ function noteDe(se,eid){
     if(l){total+=+c.pts[l]||0;n++;}
   });
   const statut=get("pr|"+se.id+"|"+eid);
-  return {statut:statut,total:total,max:max,n:n,complet:n===se.crit.length&&n>0};
+  return {statut:statut,total:max?Math.round(total/max*2000)/100:0,max:20,n:n,complet:n===se.crit.length&&n>0};
 }
 function noteTexte(se,eid){
   const x=noteDe(se,eid);
@@ -285,10 +285,10 @@ function viewGroupes(c,se){
 function viewCriteres(c,se){
   const key="crit-"+(se.id.startsWith("final-")?"finale":"seance");
   if(UI.closed[key]===undefined) UI.closed[key]=true;
-  return card(key,"Critères et barème (modifiables)",
+  return card(key,"Critères (modifiables)",
     `<div class="cols">${se.crit.map((k,i)=>`<div class="crit">
       <div class="line"><input type="text" data-c="crit-nom" data-s="${se.id}" data-i="${i}" value="${esc(k.nom)}"><button class="btn small danger" data-a="del-crit" data-s="${se.id}" data-i="${i}">🗑</button></div>
-      ${LEVELS.map(l=>`<div class="line"><span class="lv ${l}">${l}</span><input type="text" data-c="crit-desc" data-s="${se.id}" data-i="${i}" data-l="${l}" value="${esc(k.desc[l])}"><input type="number" step="0.5" min="0" class="pts" data-c="crit-pts" data-s="${se.id}" data-i="${i}" data-l="${l}" value="${k.pts[l]}"> pt</div>`).join("")}
+      ${LEVELS.map(l=>`<div class="line"><span class="lv ${l}">${l}</span><input type="text" data-c="crit-desc" data-s="${se.id}" data-i="${i}" data-l="${l}" value="${esc(k.desc[l])}"></div>`).join("")}
     </div>`).join("")}</div><button class="btn small" style="margin-top:8px" data-a="add-crit" data-s="${se.id}">+ Ajouter un critère</button>`);
 }
 function viewEval(c,se){
@@ -514,7 +514,7 @@ function buildWorkbook(){
     const all=S.concat(f?[f]:[]);
     const label=s=>s.id.startsWith("final-")?"Finale":"S"+s.num;
     const head=["Nom Prénom","Classe","Sexe"];
-    all.forEach(s=>{s.crit.forEach(k=>head.push(`${label(s)} ${frDate(s.date)} - ${k.nom}`));head.push(`${label(s)} - Note /${num(noteDe(s,"").max)}`);});
+    all.forEach(s=>{s.crit.forEach(k=>head.push(`${label(s)} ${frDate(s.date)} - ${k.nom}`));head.push(`${label(s)} - Note /20`);});
     head.push("Moyenne séances /20");
     const rows=eleves(c).map(e=>{
       const r=[e.nom,c,e.sexe];

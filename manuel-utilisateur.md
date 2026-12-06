@@ -42,7 +42,7 @@ Pour mettre à jour une liste, réimporter la même classe : les nouveaux élèv
 4. **🏅 Éval de séance** : toucher TB, S, F ou I ; toucher à nouveau efface.
 5. **📝 Notes de séance** : récapitulatif.
 
-Pour modifier critères et barème : déplier « Critères et barème » dans l'éval de séance.
+Pour modifier les critères ou en ajouter : déplier « Critères » dans l’éval de séance, puis « + Ajouter un critère ». La note est toujours sur 20.
 
 ## 6. Évaluation finale, récap, export
 
