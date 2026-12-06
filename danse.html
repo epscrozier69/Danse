@@ -633,7 +633,7 @@ async function sync(){
 }
 function schedulePush(){clearTimeout(timer);timer=setTimeout(sync,3000);}
 function openSettings(){
-  const c=cfg()||{owner:"epscrozier69",repo:"danse",branch:"main",token:""};
+  const c=cfg()||{owner:"epscrozier69",repo:"Danse",branch:"main",token:""};
   modal(`<h3>Réglages</h3><b>Synchronisation GitHub</b>
     <label>Jeton d'accès (fine-grained, limité à ce dépôt)<input type="password" id="cToken" value="${esc(c.token)}" autocomplete="off"></label>
     <label>Compte GitHub<input type="text" id="cOwner" value="${esc(c.owner)}"></label>
