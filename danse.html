@@ -60,6 +60,8 @@ td.c,th.c{text-align:center;}
 .cols.liste td.nm{white-space:normal;width:100%;}
 .group{border:2px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;}
 .group h3{margin:0;padding:5px 10px;font-size:13px;background:var(--g,var(--ink));color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.rang{background:#ffe600;color:#1c2433;border-radius:999px;padding:3px 14px;font-size:17px;font-weight:900;box-shadow:0 0 0 2px #fff;margin-left:auto;}
+.ordre{background:var(--g);color:#fff;border-radius:8px;padding:5px 10px;font-weight:800;}
 .group.col{border-color:var(--g);}
 .group.col .chips{background:color-mix(in srgb,var(--g) 13%,#fff);min-height:48px;}
 .group.target{border-color:var(--brand);border-style:dashed;cursor:pointer;}
@@ -107,7 +109,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 06/12/2026-5</div>
+    <div class="sub">Version 06/12/2026-6</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -274,7 +276,7 @@ function viewGroupes(c,se){
   return card("groupes",`Groupes — ${G.length} groupe(s)`,
     `<div class="hint">Touchez un ou une élève, puis le groupe de destination. Les groupes sont repris à la séance suivante.</div>
      <div class="group${target}" data-a="drop" data-s="${se.id}" data-g="0" style="margin-bottom:8px"><h3>À placer (${aPlacer.length})</h3><div class="chips">${aPlacer.map(chip).join("")||'<span class="hint">Tous les élèves présents sont placés.</span>'}</div></div>
-     <div class="cols">${G.map(g=>`<div class="group col${target}" ${teinte(g.n)} data-a="drop" data-s="${se.id}" data-g="${g.n}"><h3>Groupe ${g.n} (${g.m.filter(e=>!get("pr|"+se.id+"|"+e.id)).length})<button class="btn small" data-a="del-group" data-s="${se.id}" data-g="${g.n}">🗑</button></h3><div class="chips">${g.m.map(chip).join("")}</div></div>`).join("")}</div>
+     <div class="cols">${G.map(g=>`<div class="group col${target}" ${teinte(g.n)} data-a="drop" data-s="${se.id}" data-g="${g.n}"><h3>Groupe ${g.n} (${g.m.filter(e=>!get("pr|"+se.id+"|"+e.id)).length})${rang(se,g.n)}<button class="btn small" data-a="del-group" data-s="${se.id}" data-g="${g.n}">🗑</button></h3><div class="chips">${g.m.map(chip).join("")}</div></div>`).join("")}</div>
      <button class="btn primary" style="margin-top:8px" data-a="add-group" data-s="${se.id}">+ Nouveau groupe</button>`);
 }
 function viewCriteres(c,se){
@@ -286,12 +288,35 @@ function viewCriteres(c,se){
       ${LEVELS.map(l=>`<div class="line"><span class="lv ${l}">${l}</span><input type="text" data-c="crit-desc" data-s="${se.id}" data-i="${i}" data-l="${l}" value="${esc(k.desc[l])}"></div>`).join("")}
     </div>`).join("")}</div><button class="btn small" style="margin-top:8px" data-a="add-crit" data-s="${se.id}">+ Ajouter un critère</button>`);
 }
+/* Tirage au sort de l'ordre de passage : ti|séance = {numéro de groupe : rang}. */
+const passage=(se,n)=>(get("ti|"+se.id)||{})[n];
+const rang=(se,n)=>passage(se,n)?`<span class="rang" title="Ordre de passage">Passage ${passage(se,n)}</span>`:"";
+function tirage(c,sid){
+  const se=Object.assign({id:sid},get("se|"+c+"|"+sid));
+  const nums=groupesDe(c,se).G.filter(g=>g.m.some(e=>!get("pr|"+sid+"|"+e.id))).map(g=>g.n);
+  if(!nums.length){alert("Constituez d'abord des groupes.");return false;}
+  const avant=JSON.stringify(get("ti|"+sid));
+  let res;
+  do{
+    const m=nums.slice();
+    for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[m[i],m[j]]=[m[j],m[i]];}
+    res={};m.forEach((n,i)=>res[n]=i+1);
+  }while(nums.length>1&&JSON.stringify(res)===avant); // un nouveau clic change toujours l'ordre
+  put("ti|"+sid,res);
+  return true;
+}
+function barreTirage(se){
+  const t=get("ti|"+se.id);
+  const ordre=t?Object.keys(t).sort((a,b)=>t[a]-t[b]).map((n,i)=>`<span class="ordre" ${teinte(+n)}>${i+1}. Groupe ${n}</span>`).join(""):"";
+  return `<div class="row" style="margin:6px 0"><button class="btn primary" data-a="tirage" data-s="${se.id}">🎲 Tirage au sort</button>${ordre}</div>`;
+}
+
 function viewEval(c,se){
   const {G,libres}=groupesDe(c,se);
   const blocs=G.filter(g=>g.m.length).map(g=>["Groupe "+g.n,g.m,g.n]);
   if(libres.length) blocs.push([G.length?"Sans groupe":"Classe entière",libres]);
   const rappel=se.crit.map(k=>`<div class="hint"><b>${esc(k.nom)}</b> : ${LEVELS.map(l=>`<span class="lv ${l}">${l}</span> ${esc(k.desc[l])}`).join(" · ")}</div>`).join("");
-  return rappel+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3>${titre}</h3><div class="scroll"><table>
+  return rappel+barreTirage(se)+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3>${titre}${n?rang(se,n):""}</h3><div class="scroll"><table>
     <thead><tr><th>Élève</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead>
     <tbody>${m.map(e=>{
       const p=get("pr|"+se.id+"|"+e.id);
@@ -700,12 +725,14 @@ document.addEventListener("click",ev=>{
     if(!selected) return;
     put("gr|"+d.s+"|"+selected,+d.g||null);selected=null;changed=true;
   }
+  else if(a==="tirage"){if(!tirage(c,d.s)) return;changed=true;}
   else if(a==="add-group"){
     editSeance(c,d.s,v=>{v.groupes=(v.groupes||0)+1;if(selected) put("gr|"+d.s+"|"+selected,v.groupes);});
     selected=null;changed=true;
   }
   else if(a==="del-group"){
     const n=+d.g;
+    put("ti|"+d.s,null); // les numéros de groupe changent : tirage à refaire
     editSeance(c,d.s,v=>{v.groupes--;});
     eleves(c).forEach(e=>{const k="gr|"+d.s+"|"+e.id,g=get(k);if(g===n) put(k,null);else if(g>n) put(k,g-1);});
     changed=true;
@@ -742,7 +769,12 @@ window.addEventListener("offline",()=>status("📴 Hors ligne"));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden) sync();});
 render();
 sync();
-if("serviceWorker" in navigator&&location.protocol!=="file:") navigator.serviceWorker.register("./sw.js");
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  // Nouvelle version installée : recharger pour l'afficher (les saisies sont déjà enregistrées).
+  const dejaInstallee=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(dejaInstallee&&!document.getElementById("modal").classList.contains("open")) location.reload();});
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
+}
 </script>
 </body>
 </html>
