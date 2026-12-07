@@ -121,7 +121,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-4</div>
+    <div class="sub">Version 07/12/2026-5</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -325,6 +325,8 @@ function barreTirage(se){
   return `<div class="row" style="margin:6px 0"><button class="btn primary" data-a="tirage" data-s="${se.id}">🎲 Tirage au sort</button>${ordre}${t?`<button class="btn danger" data-a="del-tirage" data-s="${se.id}">✖ Enlever le tirage</button>`:""}</div>`;
 }
 
+// Nombre d'élèves présents d'un groupe (absents et dispensés non comptés).
+const effectif=(se,m)=>{const k=m.filter(e=>!get("pr|"+se.id+"|"+e.id)).length;return k+(k>1?" élèves":" élève");};
 function viewEval(c,se){
   const {G,libres}=groupesDe(c,se);
   const blocs=G.filter(g=>g.m.length).map(g=>["Groupe "+g.n,g.m,g.n]);
@@ -332,7 +334,7 @@ function viewEval(c,se){
   blocs.sort((a,b)=>(passage(se,a[2])||999)-(passage(se,b[2])||999));
   if(libres.length) blocs.push([G.length?"Sans groupe":"Classe entière",libres]);
   const rappel=se.crit.map(k=>`<div class="hint"><b>${esc(k.nom)}</b> : ${LEVELS.map(l=>`<span class="lv ${l}">${l}</span> ${esc(k.desc[l])}`).join(" · ")}</div>`).join("");
-  return rappel+barreTirage(se)+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3>${titre}${n?rang(se,n):""}</h3><div class="scroll"><table>
+  return rappel+barreTirage(se)+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3><span>${titre} — ${effectif(se,m)}</span>${n?rang(se,n):""}</h3><div class="scroll"><table>
     <thead><tr><th>Élève</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead>
     <tbody>${m.map(e=>{
       const p=get("pr|"+se.id+"|"+e.id);
