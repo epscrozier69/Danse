@@ -51,7 +51,7 @@ Pour mettre à jour une liste, réimporter la même classe : les nouveaux élèv
 4. **🏅 Éval de séance** : toucher TB, S, F ou I ; toucher à nouveau efface.
 5. **📝 Notes de séance** : récapitulatif, à afficher par ordre alphabétique ou par groupe ; chaque ligne prend la couleur de son groupe.
 
-**Ordre de passage** : dans l’éval de séance (ou l’évaluation finale), « 🎲 Tirage au sort » donne un numéro de passage à chaque groupe ayant au moins un élève présent. Un nouveau clic change l’ordre. « ✖ Enlever le tirage » efface les numéros de passage. Après suppression d’un groupe, refaire le tirage.
+**Ordre de passage** : dans l’éval de séance (ou l’évaluation finale), « 🎲 Tirage au sort » donne un numéro de passage à chaque groupe ayant au moins un élève présent. Un nouveau clic change l’ordre. Les tableaux d’évaluation se rangent dans l’ordre de passage (de gauche à droite, puis de haut en bas). « ✖ Enlever le tirage » efface les numéros de passage. Après suppression d’un groupe, refaire le tirage.
 
 Pour modifier les critères ou en ajouter : déplier « Critères » dans l’éval de séance, puis « + Ajouter un critère ». Il n’y a pas de note globale : chaque critère a sa note TB, S, F ou I.
 

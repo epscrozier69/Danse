@@ -12,7 +12,7 @@ Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données loc
 - Affichées en onglets si la date est aujourd'hui ou à venir, sinon dans les archives.
 - Statut par élève : présent, absent ou dispensé. Un absent / dispensé reste dans son groupe avec son statut et n'est pas noté.
 - Groupes repris de la séance précédente (numéro le plus élevé), modifiables.
-- Tirage au sort de l’ordre de passage des groupes (par séance et évaluation finale), effaçable, conservé et synchronisé ; non reporté à la séance suivante.
+- Tirage au sort de l’ordre de passage des groupes (par séance et évaluation finale), l’évaluation présente les groupes dans cet ordre, effaçable, conservé et synchronisé ; non reporté à la séance suivante.
 
 ## 3. Critères
 - Séance 1 : Mémorisation (TB 3×8 temps, S 2×8, F 1×8, I 0) et Concentration (tout le temps, souvent, parfois, jamais).
