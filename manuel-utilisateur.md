@@ -31,6 +31,7 @@ Les données sont dans le dossier « DANSE EPS synchro » de votre Drive. L'adre
 ## 3. Se repérer
 
 - Onglets horizontaux : une classe par onglet, puis « 📎 Évaluations » (documents).
+- Chaque classe a son thème de couleur (6EME1 bleu, 6EME2 rose, 6EME3 turquoise, 6EME4 orange), repris par ses sous-onglets et ses titres.
 - « Élèves de la classe » : un seul tableau, la classe sur deux colonnes (sexe : F / M).
 - Dans une classe : 👥 Élèves de la classe · 📅 Séances · 🏁 Évaluation finale · 📊 Récap classe.
 - Toucher **l'onglet déjà actif** masque son contenu ; le toucher à nouveau le réaffiche.

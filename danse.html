@@ -37,10 +37,12 @@ main{padding:8px 10px 20px;max-width:1600px;margin:0 auto;}
 .tab{white-space:nowrap;border:1px solid var(--border);background:#fff;border-radius:10px;padding:5px 14px;font-weight:800;font-size:14px;color:var(--ink);}
 .tab.on{background:var(--brand);color:#fff;border-color:var(--brand-dark);}
 .tabs.lvl1 .tab{border-radius:999px;font-size:16px;}
-.tabs.lvl2 .tab.on{background:#ff3d8b;border-color:#d6246d;}
-.tabs.lvl3 .tab.on{background:#00b8c4;border-color:#008a93;}
+.tab.classe{border:2px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);}
+.tab.classe.on{background:var(--c);border-color:var(--c);color:#fff;}
+.tabs.lvl2 .tab,.tabs.lvl3 .tab,.tab.avecdate{background:var(--brand-light);border-color:color-mix(in srgb,var(--brand) 35%,#fff);color:var(--brand-dark);}
+.tabs.lvl2 .tab.on{background:var(--brand);border-color:var(--brand-dark);color:#fff;}
+.tabs.lvl3 .tab.on,.tabs.lvl4 .tab.on,.tab.avecdate.on{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;}
 .tabs.lvl4 .tab{font-size:13px;padding:6px 12px;}
-.tabs.lvl4 .tab.on{background:var(--ink);}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:8px;overflow:hidden;}
 .card>h2{margin:0;padding:7px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--brand-dark);background:var(--brand-light);cursor:pointer;user-select:none;}
 .card>h2::before{content:"▾ ";}
@@ -133,7 +135,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-9</div>
+    <div class="sub">Version 07/12/2026-10</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -209,6 +211,16 @@ function niveau(se,eid,k){
 }
 
 /* ===== Affichage ===== */
+/* Un thème de couleur par classe, choisi d'après son numéro (identique sur tous les appareils). */
+const THEMES=["#1d6fe0","#d6246d","#00838f","#c2510a","#7b2ff7","#3949ab","#8d5524","#a21caf"];
+const couleurClasse=c=>THEMES[((parseInt(String(c).replace(/^6\D*/,""),10)||1)-1)%THEMES.length];
+function appliquerTheme(el,c){
+  const k=couleurClasse(c);
+  const vars=c&&c!=="docs"?{"--brand":k,"--brand-dark":`color-mix(in srgb,${k} 72%,#000)`,"--brand-light":`color-mix(in srgb,${k} 15%,#fff)`,"--zebra":`color-mix(in srgb,${k} 8%,#fff)`,"--border":`color-mix(in srgb,${k} 18%,#e4e5ee)`,"--bg":`color-mix(in srgb,${k} 5%,#f6f6fb)`}:{};
+  el.removeAttribute("style");
+  Object.entries(vars).forEach(([n,v])=>el.style.setProperty(n,v));
+}
+
 function card(key,titre,html){
   return `<section class="card${UI.closed[key]?" closed":""}"><h2 data-a="fold" data-k="${esc(key)}">${titre}</h2><div class="body">${html}</div></section>`;
 }
@@ -217,7 +229,7 @@ function tabs(level,items,active,bar){
   return `<div class="tabs lvl${level}">`+items.map(([id,label,se])=>se&&id===active?
     // Séance affichée : sa date se modifie directement dans l'onglet.
     `<span class="tab on avecdate"><button data-a="tab" data-bar="${bar}" data-id="${esc(id)}">${label}${UI.hidden[bar]?" ▸":""}</button><input type="date" data-c="date" data-s="${se.id}" value="${se.date}" aria-label="Date de la séance"></span>`:
-    `<button class="tab${id===active?" on":""}" data-a="tab" data-bar="${bar}" data-id="${esc(id)}">${label}${id===active&&UI.hidden[bar]?" ▸":""}</button>`).join("")+`</div>`;
+    `<button class="tab${id===active?" on":""}${bar==="top"&&id!=="docs"?" classe":""}"${bar==="top"&&id!=="docs"?` style="--c:${couleurClasse(id)}"`:""} data-a="tab" data-bar="${bar}" data-id="${esc(id)}">${label}${id===active&&UI.hidden[bar]?" ▸":""}</button>`).join("")+`</div>`;
 }
 function render(){
   const cls=classes();
@@ -229,6 +241,7 @@ function render(){
     else if(UI.tab) h+=viewClasse(UI.tab);
     else h+=`<div class="empty">Aucune classe importée.<br><br><button class="btn primary" data-a="import">⬇️ Importer une classe de 6ème</button></div>`;
   }
+  appliquerTheme(document.getElementById("app"),UI.tab); // le bandeau du titre reste rose violet
   document.getElementById("app").innerHTML=h;
 }
 function viewClasse(c){
