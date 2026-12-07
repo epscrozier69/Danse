@@ -56,6 +56,11 @@ td.c,th.c{text-align:center;}
 .nm{font-weight:600;white-space:nowrap;}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start;}
 .cols.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));}
+.barre{margin-bottom:5px;}
+.barre>.tabs{margin-bottom:0;max-width:100%;}
+.tab.avecdate{display:inline-flex;align-items:center;gap:6px;padding:1px 4px 1px 12px;}
+.tab.avecdate button{border:none;background:none;color:inherit;font:inherit;padding:4px 0;}
+.tab.avecdate input{padding:2px 6px;font-size:13px;color:var(--ink);}
 button.nom{border:none;background:none;padding:6px 2px;font-weight:600;color:inherit;text-align:left;}
 button.nom:active{color:var(--brand);transform:scale(.97);}
 button.moins{border:1px solid var(--border);background:#fff;border-radius:6px;font-size:17px;line-height:1;font-weight:800;padding:2px 9px;color:var(--brand-dark);}
@@ -128,7 +133,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-8</div>
+    <div class="sub">Version 07/12/2026-9</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -209,7 +214,9 @@ function card(key,titre,html){
 }
 /* Barre d'onglets : un clic sur l'onglet actif masque / réaffiche son contenu. */
 function tabs(level,items,active,bar){
-  return `<div class="tabs lvl${level}">`+items.map(([id,label])=>
+  return `<div class="tabs lvl${level}">`+items.map(([id,label,se])=>se&&id===active?
+    // Séance affichée : sa date se modifie directement dans l'onglet.
+    `<span class="tab on avecdate"><button data-a="tab" data-bar="${bar}" data-id="${esc(id)}">${label}${UI.hidden[bar]?" ▸":""}</button><input type="date" data-c="date" data-s="${se.id}" value="${se.date}" aria-label="Date de la séance"></span>`:
     `<button class="tab${id===active?" on":""}" data-a="tab" data-bar="${bar}" data-id="${esc(id)}">${label}${id===active&&UI.hidden[bar]?" ▸":""}</button>`).join("")+`</div>`;
 }
 function render(){
@@ -249,16 +256,16 @@ function viewSeances(c){
   if(cur!=="archives"&&!S.some(s=>s.id===cur)) cur=avenir.length?avenir[0].id:null;
   const current=S.find(s=>s.id===cur);
   const enArchive=cur==="archives"||(current&&current.date<t);
-  const items=avenir.map(s=>[s.id,`Séance ${s.num} · ${frDate(s.date)}`]);
+  const onglet=s=>[s.id,s.id===cur?`Séance ${s.num}`:`Séance ${s.num} · ${frDate(s.date)}`,s];
+  const items=avenir.map(onglet);
   items.push(["archives",`📂 Archives (${passees.length})`]);
-  let h=`<div class="row" style="align-items:flex-start">${tabs(3,items,enArchive?"archives":cur,"seance")}<button class="btn primary" data-a="new-seance">+ Nouvelle séance</button></div>`;
+  let h=`<div class="row barre">${tabs(3,items,enArchive?"archives":cur,"seance")}<button class="btn primary" data-a="new-seance">+ Nouvelle séance</button>${current?`<button class="btn danger" data-a="del-seance" data-s="${current.id}">🗑 Supprimer</button>`:""}</div>`;
   if(UI.hidden.seance) return h;
   if(enArchive){
-    h+=passees.length?tabs(4,passees.map(s=>[s.id,`Séance ${s.num} · ${frDate(s.date)}`]),cur,"seance"):`<div class="empty">Aucune séance passée.</div>`;
+    h+=passees.length?tabs(4,passees.map(onglet),cur,"seance"):`<div class="empty">Aucune séance passée.</div>`;
   }
   if(!current) return h+(cur==="archives"?"":`<div class="empty">Aucune séance à venir. Créez une nouvelle séance ou ouvrez les archives.</div>`);
   const view=UI.view.s||"presence";
-  h+=`<div class="row" style="margin-bottom:8px"><b>Séance ${current.num}</b><input type="date" data-c="date" data-s="${current.id}" value="${current.date}"><button class="btn small danger" data-a="del-seance" data-s="${current.id}">🗑 Supprimer</button></div>`;
   const presents=eleves(c).filter(e=>!get("pr|"+current.id+"|"+e.id)).length;
   h+=tabs(3,[["presence",`👥 Présences / groupes (${presents} présents)`],["eval","🏅 Éval de séance"],["notes","📝 Notes de séance"]],view,"view");
   if(UI.hidden.view) return h;
