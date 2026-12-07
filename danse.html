@@ -60,9 +60,10 @@ td.c,th.c{text-align:center;}
 .cols.wide>.group{width:fit-content;max-width:100%;}
 /* Colonnes de largeur fixe : alignées d'un groupe à l'autre. */
 table.eval{table-layout:fixed;}
-table.eval col.cn{width:195px;}
-table.eval col.cs{width:96px;}
-table.eval col.cr{width:158px;}
+table.eval col.cn{width:180px;}
+table.eval col.cs{width:90px;}
+table.eval col.cr{width:170px;}
+table.eval th:nth-child(n+4),table.eval td:nth-child(n+4){border-left:2px solid var(--border);} /* sépare les critères */
 table.eval td.nm{white-space:normal;}
 table.eval th{overflow:hidden;text-overflow:ellipsis;}
 .barre{margin-bottom:5px;}
@@ -142,7 +143,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-14</div>
+    <div class="sub">Version 07/12/2026-15</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -384,7 +385,7 @@ function viewEval(c,se){
   blocs.sort((a,b)=>(passage(se,a[2])||999)-(passage(se,b[2])||999));
   if(libres.length) blocs.push([G.length?"Sans groupe":"Classe entière",libres]);
   const rappel=se.crit.map(k=>`<div class="hint"><b>${esc(k.nom)}</b> : ${LEVELS.map(l=>`<span class="lv ${l}">${l}</span> ${esc(k.desc[l])}`).join(" · ")}</div>`).join("");
-  return rappel+barreTirage(se)+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3><span>${titre} — ${effectif(se,m)}</span>${n?rang(se,n):""}</h3><div class="scroll"><table class="eval" style="width:${195+96+158*se.crit.length}px"><colgroup><col class="cn"><col class="cs">${se.crit.map(()=>`<col class="cr">`).join("")}</colgroup>
+  return rappel+barreTirage(se)+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3><span>${titre} — ${effectif(se,m)}</span>${n?rang(se,n):""}</h3><div class="scroll"><table class="eval" style="width:${180+90+170*se.crit.length}px"><colgroup><col class="cn"><col class="cs">${se.crit.map(()=>`<col class="cr">`).join("")}</colgroup>
     <thead><tr><th>Élève</th><th class="c">Spectateur</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead>
     <tbody>${m.map(e=>{
       const p=get("pr|"+se.id+"|"+e.id);
