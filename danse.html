@@ -61,6 +61,7 @@ button.nom:active{color:var(--brand);transform:scale(.97);}
 button.moins{border:1px solid var(--border);background:#fff;border-radius:6px;font-size:17px;line-height:1;font-weight:800;padding:2px 9px;color:var(--brand-dark);}
 input.com{width:240px;max-width:40vw;}
 .spec{border-left:3px solid var(--brand);white-space:nowrap;}
+.nw{white-space:nowrap;}
 .comtexte{font-size:12px;min-width:160px;}
 table.notes{width:auto;min-width:min(100%,520px);}
 table.notes th,table.notes td{padding:3px 12px;}
@@ -127,7 +128,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-7</div>
+    <div class="sub">Version 07/12/2026-8</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -343,10 +344,10 @@ function remarques(c,se,eid){
 const niveauRespect=n=>n<=1?"TB":n<=3?"S":n<=5?"F":"I";
 const respect=n=>`<span class="lv ${niveauRespect(n)}">${niveauRespect(n)}</span> <small>${n} rem.</small>`;
 // Nom cliquable : un toucher ajoute une remarque (impossible pour un élève absent).
-function nomCell(c,se,e){
-  if(get("pr|"+se.id+"|"+e.id)==="A") return `<td class="nm">${esc(e.nom)}</td>`;
+function nomCell(c,se,e,colonne){ // colonne : compteur et flèche dans une cellule à part
+  if(get("pr|"+se.id+"|"+e.id)==="A") return `<td class="nm">${esc(e.nom)}</td>${colonne?`<td class="c">–</td>`:""}`;
   const n=remarques(c,se,e.id), ici=get("rm|"+se.id+"|"+e.id)||0;
-  return `<td class="nm"><button class="nom" data-a="remarque" data-s="${se.id}" data-e="${e.id}" title="Ajouter une remarque">${esc(e.nom)}</button>${n?` <span class="lv ${niveauRespect(n)}" title="Remarques depuis le début du cycle">${n}</span>`:""}${ici?` <button class="moins" data-a="remarque-moins" data-s="${se.id}" data-e="${e.id}" title="Retirer une remarque de cette séance" aria-label="Retirer une remarque">↩</button>`:""}</td>`;
+  return `<td class="nm"><button class="nom" data-a="remarque" data-s="${se.id}" data-e="${e.id}" title="Ajouter une remarque">${esc(e.nom)}</button>${colonne?`</td><td class="c nw">`:""}${n?` <span class="lv ${niveauRespect(n)}" title="Remarques depuis le début du cycle">${n}</span>`:""}${ici?` <button class="moins" data-a="remarque-moins" data-s="${se.id}" data-e="${e.id}" title="Retirer une remarque de cette séance" aria-label="Retirer une remarque">↩</button>`:""}</td>`;
 }
 
 function viewEval(c,se){
@@ -357,13 +358,13 @@ function viewEval(c,se){
   if(libres.length) blocs.push([G.length?"Sans groupe":"Classe entière",libres]);
   const rappel=se.crit.map(k=>`<div class="hint"><b>${esc(k.nom)}</b> : ${LEVELS.map(l=>`<span class="lv ${l}">${l}</span> ${esc(k.desc[l])}`).join(" · ")}</div>`).join("");
   return rappel+barreTirage(se)+`<div class="cols wide">${blocs.map(([titre,m,n])=>`<div class="group${n?" col":""}" ${n?teinte(n):""}><h3><span>${titre} — ${effectif(se,m)}</span>${n?rang(se,n):""}</h3><div class="scroll"><table>
-    <thead><tr><th>Élève</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead>
+    <thead><tr><th>Élève</th><th class="c">Spectateur</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead>
     <tbody>${m.map(e=>{
       const p=get("pr|"+se.id+"|"+e.id);
       const cells=p?`<td class="c" colspan="${se.crit.length||1}"><span class="badge ${p}">${p==="A"?"Absent·e":"Dispensé·e"}</span></td>`
         :se.crit.map(k=>{const v=get("no|"+se.id+"|"+e.id+"|"+k.id);
           return `<td class="c"><span class="rate">${LEVELS.map(l=>`<button class="r ${l}${v===l?" on":""}" data-a="rate" data-s="${se.id}" data-e="${e.id}" data-k="${k.id}" data-v="${l}" title="${esc(k.desc[l])}">${l}</button>`).join("")}</span></td>`;}).join("");
-      return `<tr>${nomCell(c,se,e)}${cells}</tr>`;
+      return `<tr>${nomCell(c,se,e,true)}${cells}</tr>`;
     }).join("")}</tbody></table></div></div>`).join("")}</div>`;
 }
 function viewNotes(c,se){
