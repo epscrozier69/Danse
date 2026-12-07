@@ -63,7 +63,7 @@ Pour modifier les critères ou en ajouter : déplier « Critères » dans l’é
 
 ## 7. Documents d'évaluation
 
-Onglet « 📎 Évaluations » : importer des images ou des PDF (8 Mo maximum). « Ouvrir » affiche le document en grand.
+Onglet « 📎 Évaluations » : importer des images ou des PDF (8 Mo maximum). Toucher une image (ou « Ouvrir ») l’affiche en plein écran ; toucher à nouveau pour zoomer, « ✖ Fermer » pour revenir. « Ouvrir » affiche les PDF.
 
 ## 8. Sauvegarde
 

@@ -96,7 +96,12 @@ input[type=text],input[type=date],input[type=number],input[type=password],textar
 .crit .line{display:flex;gap:6px;align-items:center;margin-top:4px;}
 .crit .line input[type=text]{flex:1;min-width:0;}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-.docs img{width:100%;border-radius:8px;border:1px solid var(--border);}
+.docs img{width:100%;border-radius:8px;border:1px solid var(--border);cursor:zoom-in;}
+#viewer{position:fixed;inset:0;z-index:200;background:rgba(10,10,20,.95);overflow:auto;display:none;}
+#viewer.open{display:flex;}
+#viewer img{margin:auto;max-width:100%;max-height:100%;cursor:zoom-in;}
+#viewer.zoom img{max-width:none;max-height:none;width:250%;cursor:zoom-out;}
+#viewer button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;}
 #modal{position:fixed;inset:0;background:rgba(20,24,40,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:14px;}
 #modal.open{display:flex;}
 #modal .box{background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:90vh;overflow:auto;padding:16px;}
@@ -116,7 +121,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-2</div>
+    <div class="sub">Version 07/12/2026-3</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -128,6 +133,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 </header>
 <main id="app"></main>
 <div id="modal"><div class="box" id="modalBox"></div></div>
+<div id="viewer"><img id="viewerImg" alt="Document" data-a="zoom"><button class="btn" data-a="close-viewer">✖ Fermer</button></div>
 <footer id="saved"></footer>
 <script src="lib/xlsx.full.min.js"></script>
 <script>
@@ -397,7 +403,7 @@ async function fillDocs(){
   for(const el of document.querySelectorAll("[data-doc]")){
     const data=await fileGet(el.dataset.doc);
     if(!data) el.textContent="Fichier pas encore reçu sur cet appareil : synchronisez.";
-    else el.innerHTML=el.dataset.type.startsWith("image/")?`<img src="${data}" alt="">`:"📄 Document PDF — touchez « Ouvrir ».";
+    else el.innerHTML=el.dataset.type.startsWith("image/")?`<img src="${data}" alt="" data-a="open-doc" data-id="${el.dataset.doc}">`:"📄 Document PDF — touchez « Ouvrir ».";
   }
 }
 const readAsDataURL=file=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(file);});
@@ -413,10 +419,15 @@ async function addDocs(files){
 async function openDoc(id){
   const data=await fileGet(id), meta=get("doc|"+id);
   if(!data){alert("Fichier pas encore reçu : synchronisez.");return;}
+  if(meta.type.startsWith("image/")){ // affichage plein écran dans l'application
+    document.getElementById("viewerImg").src=data;
+    document.getElementById("viewer").className="open";
+    return;
+  }
   const url=URL.createObjectURL(await (await fetch(data)).blob());
   const a=document.createElement("a");
   a.href=url;a.target="_blank";
-  if(meta.type!=="application/pdf") a.download=meta.nom;
+  a.rel="noopener";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
@@ -671,6 +682,8 @@ document.addEventListener("click",ev=>{
     }
   }
   else if(a==="close") return closeModal();
+  else if(a==="zoom") return document.getElementById("viewer").classList.toggle("zoom");
+  else if(a==="close-viewer") return document.getElementById("viewer").className="";
   else if(a==="import") return openImport();
   else if(a==="load-sheet") return loadSheet();
   else if(a==="load-paste") return showClasses(document.getElementById("paste").value);
