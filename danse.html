@@ -134,7 +134,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-11</div>
+    <div class="sub">Version 07/12/2026-12</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -211,7 +211,7 @@ function niveau(se,eid,k){
 
 /* ===== Affichage ===== */
 /* Un thème de couleur par classe, choisi d'après son numéro (identique sur tous les appareils). */
-const THEMES=["#1d6fe0","#d6246d","#00838f","#c2510a","#7b2ff7","#3949ab","#8d5524","#a21caf"];
+const THEMES=["#1d6fe0","#7b2ff7","#52657a","#c2510a","#3949ab","#8d5524","#a21caf","#0277bd"];
 const couleurClasse=c=>THEMES[((parseInt(String(c).replace(/^6\D*/,""),10)||1)-1)%THEMES.length];
 function appliquerTheme(el,c){
   const k=couleurClasse(c);
