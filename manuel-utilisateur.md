@@ -49,7 +49,7 @@ Pour mettre à jour une liste, réimporter la même classe : les nouveaux élèv
 2. **👥 Présences / groupes** : toucher « Abs » ou « Disp » (toucher à nouveau pour annuler).
 3. Groupes : « + Nouveau groupe » ; toucher un nom puis le groupe de destination (ou « À placer » pour le retirer) ; 🗑 supprime un groupe. Les groupes sont repris à la séance suivante. Chaque groupe a sa couleur, reprise dans l’éval de séance.
 4. **🏅 Éval de séance** : toucher TB, S, F ou I ; toucher à nouveau efface.
-5. **📝 Notes de séance** : récapitulatif.
+5. **📝 Notes de séance** : récapitulatif, à afficher par ordre alphabétique ou par groupe ; chaque ligne prend la couleur de son groupe.
 
 **Ordre de passage** : dans l’éval de séance (ou l’évaluation finale), « 🎲 Tirage au sort » donne un numéro de passage à chaque groupe ayant au moins un élève présent. Un nouveau clic change l’ordre. « ✖ Enlever le tirage » efface les numéros de passage. Après suppression d’un groupe, refaire le tirage.
 

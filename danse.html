@@ -56,6 +56,11 @@ td.c,th.c{text-align:center;}
 .nm{font-weight:600;white-space:nowrap;}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start;}
 .cols.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));}
+table.notes{width:auto;min-width:min(100%,520px);}
+table.notes th,table.notes td{padding:3px 12px;}
+table.notes tr.gcol{background:color-mix(in srgb,var(--g) 13%,#fff);}
+table.notes tr.gcol td:first-child{border-left:6px solid var(--g);}
+.gnum{display:inline-block;min-width:24px;border-radius:6px;background:var(--g);color:#fff;font-weight:800;}
 table.liste td,table.liste th{padding:3px 6px;}
 table.liste td.nm{white-space:normal;}
 table.liste .sep{border-left:3px solid var(--brand);}
@@ -111,7 +116,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-1</div>
+    <div class="sub">Version 07/12/2026-2</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -330,10 +335,17 @@ function viewEval(c,se){
     }).join("")}</tbody></table></div></div>`).join("")}</div>`;
 }
 function viewNotes(c,se){
-  const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td><td>${get("gr|"+se.id+"|"+e.id)||"–"}</td>${se.crit.map(k=>{
-    const v=get("no|"+se.id+"|"+e.id+"|"+k.id), p=get("pr|"+se.id+"|"+e.id);
-    return `<td class="c">${!p&&v?`<span class="lv ${v}">${v}</span>`:"–"}</td>`;}).join("")}</tr>`).join("");
-  return card("notes","Notes de séance",`<div class="scroll"><table><thead><tr><th>Élève</th><th>Gr.</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`);
+  const parGroupe=UI.tri==="groupe";
+  const gr=e=>get("gr|"+se.id+"|"+e.id);
+  const E=eleves(c); // déjà par ordre alphabétique
+  if(parGroupe) E.sort((a,b)=>(gr(a)||999)-(gr(b)||999));
+  const rows=E.map(e=>{
+    const g=gr(e);
+    return `<tr${g?` class="gcol" ${teinte(g)}`:""}><td class="nm">${esc(e.nom)}</td><td class="c">${g?`<span class="gnum">${g}</span>`:"–"}</td>${se.crit.map(k=>`<td class="c">${niveau(se,e.id,k)}</td>`).join("")}</tr>`;
+  }).join("");
+  const bouton=(v,l)=>`<button class="btn small${(parGroupe?"groupe":"alpha")===v?" primary":""}" data-a="tri" data-v="${v}">${l}</button>`;
+  return card("notes","Notes de séance",`<div class="row" style="margin-bottom:6px">${bouton("alpha","🔤 Ordre alphabétique")}${bouton("groupe","👥 Par groupe")}</div>
+    <div class="scroll"><table class="notes"><thead><tr><th>Élève</th><th class="c">Gr.</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`);
 }
 
 function finale(c){
@@ -703,6 +715,7 @@ document.addEventListener("click",ev=>{
   }
   else if(a==="tirage"){if(!tirage(c,d.s)) return;changed=true;}
   else if(a==="del-tirage"){put("ti|"+d.s,null);changed=true;}
+  else if(a==="tri") UI.tri=d.v;
   else if(a==="add-group"){
     editSeance(c,d.s,v=>{v.groupes=(v.groupes||0)+1;if(selected) put("gr|"+d.s+"|"+selected,v.groupes);});
     selected=null;changed=true;
