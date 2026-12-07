@@ -54,7 +54,10 @@ Pour mettre à jour une liste, réimporter la même classe : les nouveaux élèv
 
 **Ordre de passage** : dans l’éval de séance (ou l’évaluation finale), « 🎲 Tirage au sort » donne un numéro de passage à chaque groupe ayant au moins un élève présent. Un nouveau clic change l’ordre. Les tableaux d’évaluation se rangent dans l’ordre de passage (de gauche à droite, puis de haut en bas). « ✖ Enlever le tirage » efface les numéros de passage. Après suppression d’un groupe, refaire le tirage.
 
-**Spectateur** : dans l’éval ou les notes de séance, **toucher le nom d’un élève** ajoute une remarque (la flèche « ↩ » corrige une erreur de la séance en cours). Dans l’éval de séance, la colonne « Spectateur », à côté du nom, affiche ce chiffre : c’est le total depuis le début du cycle ; la colonne « Respect » en découle. Le commentaire se saisit dans « 📝 Notes de séance ».
+**Spectateur** (éval et notes de séance) :
+- **Respect** : toucher le chiffre (ou le nom de l’élève) ajoute une remarque ; « ↩ » en retire une de la séance en cours.
+- **Commentaires** : toucher « + » ou « − » ; « ↩ » annule le dernier saisi dans la séance.
+Les totaux se cumulent d’une séance à l’autre.
 
 Pour modifier les critères ou en ajouter : déplier « Critères » dans l’éval de séance, puis « + Ajouter un critère ». Il n’y a pas de note globale : chaque critère a sa note TB, S, F ou I.
 

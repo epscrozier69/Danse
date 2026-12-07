@@ -27,7 +27,7 @@ Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données loc
 ## Spectateur
 - Respect : nombre de remarques cumulé sur le cycle (reporté d’une séance à l’autre) : 0-1 = TB, 2-3 = S, 4-5 = F, 6 et plus = I.
 - Un élève absent ne peut pas recevoir de remarque ; un dispensé le peut.
-- Commentaires : texte libre par élève et par séance, regroupé dans le récap.
+- Commentaires : des « + » et des « − » par élève et par séance, cumulés sur le cycle (sans niveau TB/S/F/I). Les anciens commentaires écrits restent affichés.
 - Colonnes présentes dans les notes de séance, le récap et l’export Excel.
 
 ## 5. Export et documents
