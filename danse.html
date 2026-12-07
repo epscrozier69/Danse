@@ -56,6 +56,12 @@ td.c,th.c{text-align:center;}
 .nm{font-weight:600;white-space:nowrap;}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start;}
 .cols.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));}
+button.nom{border:none;background:none;padding:6px 2px;font-weight:600;color:inherit;text-align:left;}
+button.nom:active{color:var(--brand);transform:scale(.97);}
+button.moins{border:1px solid var(--border);background:#fff;border-radius:6px;font-size:11px;font-weight:800;padding:2px 7px;}
+input.com{width:240px;max-width:40vw;}
+.spec{border-left:3px solid var(--brand);white-space:nowrap;}
+.comtexte{font-size:12px;min-width:160px;}
 table.notes{width:auto;min-width:min(100%,520px);}
 table.notes th,table.notes td{padding:3px 12px;}
 table.notes tr.gcol{background:color-mix(in srgb,var(--g) 13%,#fff);}
@@ -121,7 +127,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-5</div>
+    <div class="sub">Version 07/12/2026-6</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -327,6 +333,22 @@ function barreTirage(se){
 
 // Nombre d'élèves présents d'un groupe (absents et dispensés non comptés).
 const effectif=(se,m)=>{const k=m.filter(e=>!get("pr|"+se.id+"|"+e.id)).length;return k+(k>1?" élèves":" élève");};
+/* ===== Spectateur =====
+   rm|séance|élève : remarques faites pendant cette séance ; com|séance|élève : commentaire.
+   Le total est cumulé sur le cycle, de la première séance à la séance affichée. */
+function remarques(c,se,eid){
+  const S=seances(c), jusqua=se.id.startsWith("final-")?S.concat([se]):S.filter(s=>s.num<=se.num);
+  return jusqua.reduce((t,s)=>t+(get("rm|"+s.id+"|"+eid)||0),0);
+}
+const niveauRespect=n=>n<=1?"TB":n<=3?"S":n<=5?"F":"I";
+const respect=n=>`<span class="lv ${niveauRespect(n)}">${niveauRespect(n)}</span> <small>${n} rem.</small>`;
+// Nom cliquable : un toucher ajoute une remarque (impossible pour un élève absent).
+function nomCell(c,se,e){
+  if(get("pr|"+se.id+"|"+e.id)==="A") return `<td class="nm">${esc(e.nom)}</td>`;
+  const n=remarques(c,se,e.id), ici=get("rm|"+se.id+"|"+e.id)||0;
+  return `<td class="nm"><button class="nom" data-a="remarque" data-s="${se.id}" data-e="${e.id}" title="Ajouter une remarque">${esc(e.nom)}</button>${n?` <span class="lv ${niveauRespect(n)}" title="Remarques depuis le début du cycle">${n}</span>`:""}${ici?` <button class="moins" data-a="remarque-moins" data-s="${se.id}" data-e="${e.id}" title="Retirer une remarque de cette séance">−1</button>`:""}</td>`;
+}
+
 function viewEval(c,se){
   const {G,libres}=groupesDe(c,se);
   const blocs=G.filter(g=>g.m.length).map(g=>["Groupe "+g.n,g.m,g.n]);
@@ -341,7 +363,7 @@ function viewEval(c,se){
       const cells=p?`<td class="c" colspan="${se.crit.length||1}"><span class="badge ${p}">${p==="A"?"Absent·e":"Dispensé·e"}</span></td>`
         :se.crit.map(k=>{const v=get("no|"+se.id+"|"+e.id+"|"+k.id);
           return `<td class="c"><span class="rate">${LEVELS.map(l=>`<button class="r ${l}${v===l?" on":""}" data-a="rate" data-s="${se.id}" data-e="${e.id}" data-k="${k.id}" data-v="${l}" title="${esc(k.desc[l])}">${l}</button>`).join("")}</span></td>`;}).join("");
-      return `<tr><td class="nm">${esc(e.nom)}</td>${cells}</tr>`;
+      return `<tr>${nomCell(c,se,e)}${cells}</tr>`;
     }).join("")}</tbody></table></div></div>`).join("")}</div>`;
 }
 function viewNotes(c,se){
@@ -351,11 +373,11 @@ function viewNotes(c,se){
   if(parGroupe) E.sort((a,b)=>(gr(a)||999)-(gr(b)||999));
   const rows=E.map(e=>{
     const g=gr(e);
-    return `<tr${g?` class="gcol" ${teinte(g)}`:""}><td class="nm">${esc(e.nom)}</td><td class="c">${g?`<span class="gnum">${g}</span>`:"–"}</td>${se.crit.map(k=>`<td class="c">${niveau(se,e.id,k)}</td>`).join("")}</tr>`;
+    return `<tr${g?` class="gcol" ${teinte(g)}`:""}>${nomCell(c,se,e)}<td class="c">${g?`<span class="gnum">${g}</span>`:"–"}</td>${se.crit.map(k=>`<td class="c">${niveau(se,e.id,k)}</td>`).join("")}<td class="c spec">${respect(remarques(c,se,e.id))}</td><td><input type="text" class="com" data-c="com" data-s="${se.id}" data-e="${e.id}" value="${esc(get("com|"+se.id+"|"+e.id)||"")}"></td></tr>`;
   }).join("");
   const bouton=(v,l)=>`<button class="btn small${(parGroupe?"groupe":"alpha")===v?" primary":""}" data-a="tri" data-v="${v}">${l}</button>`;
   return card("notes","Notes de séance",`<div class="row" style="margin-bottom:6px">${bouton("alpha","🔤 Ordre alphabétique")}${bouton("groupe","👥 Par groupe")}</div>
-    <div class="scroll"><table class="notes"><thead><tr><th>Élève</th><th class="c">Gr.</th>${se.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`);
+    <div class="scroll"><table class="notes"><thead><tr><th rowspan="2">Élève</th><th class="c" rowspan="2">Gr.</th>${se.crit.map(k=>`<th class="c" rowspan="2">${esc(k.nom)}</th>`).join("")}<th class="c spec" colspan="2">Spectateur</th></tr><tr><th class="c spec">Respect</th><th>Commentaires</th></tr></thead><tbody>${rows}</tbody></table></div>`);
 }
 
 function finale(c){
@@ -377,8 +399,10 @@ function viewRecap(c){
   const f=finale(c), all=seances(c).concat(f?[f]:[]);
   const h1=all.map(s=>`<th class="c" colspan="${s.crit.length}">${s===f?"Éval finale":"S"+s.num+" · "+frDate(s.date).slice(0,5)}</th>`).join("");
   const h2=all.map(s=>s.crit.map(k=>`<th class="c">${esc(k.nom)}</th>`).join("")).join("");
-  const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td>${all.map(s=>s.crit.map(k=>`<td class="c">${niveau(s,e.id,k)}</td>`).join("")).join("")}</tr>`).join("");
-  return card("recap","Récapitulatif de la classe",`<div class="scroll"><table><thead><tr><th rowspan="2">Élève</th>${h1}</tr><tr>${h2}</tr></thead><tbody>${rows}</tbody></table></div><button class="btn primary" style="margin-top:8px" data-a="excel">📊 Exporter en Excel</button>`);
+  const dernier=all[all.length-1];
+  const coms=e=>all.map(s=>{const t=get("com|"+s.id+"|"+e.id);return t?`<div><b>${s===f?"Finale":"S"+s.num}</b> ${esc(t)}</div>`:"";}).join("");
+  const rows=eleves(c).map(e=>`<tr><td class="nm">${esc(e.nom)}</td>${all.map(s=>s.crit.map(k=>`<td class="c">${niveau(s,e.id,k)}</td>`).join("")).join("")}<td class="c spec">${dernier?respect(remarques(c,dernier,e.id)):"–"}</td><td class="comtexte">${coms(e)}</td></tr>`).join("");
+  return card("recap","Récapitulatif de la classe",`<div class="scroll"><table><thead><tr><th rowspan="2">Élève</th>${h1}<th class="c spec" colspan="2">Spectateur</th></tr><tr>${h2}<th class="c spec">Respect</th><th>Commentaires</th></tr></thead><tbody>${rows}</tbody></table></div><button class="btn primary" style="margin-top:8px" data-a="excel">📊 Exporter en Excel</button>`);
 }
 
 /* ===== Documents (IndexedDB) ===== */
@@ -563,12 +587,15 @@ function buildWorkbook(){
     const label=s=>s.id.startsWith("final-")?"Finale":"S"+s.num;
     const head=["Nom Prénom","Classe","Sexe"];
     all.forEach(s=>{s.crit.forEach(k=>head.push(`${label(s)} ${frDate(s.date)} - ${k.nom}`));});
+    head.push("Spectateur - Remarques","Spectateur - Respect","Spectateur - Commentaires");
     const rows=eleves(c).map(e=>{
       const r=[e.nom,c,e.sexe];
       all.forEach(s=>{
         const p=get("pr|"+s.id+"|"+e.id), st=p==="A"?"Abs":p==="D"?"Disp":null;
         s.crit.forEach(k=>r.push(st||get("no|"+s.id+"|"+e.id+"|"+k.id)||""));
       });
+      const total=all.length?remarques(c,all[all.length-1],e.id):0;
+      r.push(total,niveauRespect(total),all.map(s=>{const t=get("com|"+s.id+"|"+e.id);return t?label(s)+" : "+t:"";}).filter(Boolean).join(" | "));
       return r;
     });
     const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));
@@ -733,6 +760,10 @@ document.addEventListener("click",ev=>{
   else if(a==="tirage"){if(!tirage(c,d.s)) return;changed=true;}
   else if(a==="del-tirage"){put("ti|"+d.s,null);changed=true;}
   else if(a==="tri") UI.tri=d.v;
+  else if(a==="remarque"||a==="remarque-moins"){
+    const k="rm|"+d.s+"|"+d.e, n=(get(k)||0)+(a==="remarque"?1:-1);
+    put(k,n>0?n:null);changed=true;
+  }
   else if(a==="add-group"){
     editSeance(c,d.s,v=>{v.groupes=(v.groupes||0)+1;if(selected) put("gr|"+d.s+"|"+selected,v.groupes);});
     selected=null;changed=true;
@@ -760,6 +791,7 @@ document.addEventListener("change",ev=>{
     showClasses(t);
   });
   if(d.c==="restore") return el.files[0]&&restoreBackup(el.files[0]);
+  if(d.c==="com"){put("com|"+d.s+"|"+d.e,el.value.trim()||null);save();return;}
   editSeance(UI.tab,d.s,v=>{
     if(d.c==="date") v.date=el.value||v.date;
     else if(d.c==="crit-nom") v.crit[+d.i].nom=el.value;

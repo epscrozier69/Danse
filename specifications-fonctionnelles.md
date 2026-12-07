@@ -24,6 +24,12 @@ Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données loc
 - Chaque critère donne sa propre note : TB, S, F ou I. Aucune note globale, aucun point, aucune moyenne.
 - Évaluation finale : une par classe, reprend les groupes et critères de la dernière séance.
 
+## Spectateur
+- Respect : nombre de remarques cumulé sur le cycle (reporté d’une séance à l’autre) : 0-1 = TB, 2-3 = S, 4-5 = F, 6 et plus = I.
+- Un élève absent ne peut pas recevoir de remarque ; un dispensé le peut.
+- Commentaires : texte libre par élève et par séance, regroupé dans le récap.
+- Colonnes présentes dans les notes de séance, le récap et l’export Excel.
+
 ## 5. Export et documents
 - Excel : un onglet par classe, une colonne par critère, pour chaque séance et l’évaluation finale.
 - Documents (images, PDF) communs à toutes les classes.
