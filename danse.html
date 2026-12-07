@@ -111,7 +111,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 06/12/2026-9</div>
+    <div class="sub">Version 07/12/2026-1</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -311,7 +311,7 @@ function tirage(c,sid){
 function barreTirage(se){
   const t=get("ti|"+se.id);
   const ordre=t?Object.keys(t).sort((a,b)=>t[a]-t[b]).map((n,i)=>`<span class="ordre" ${teinte(+n)}>${i+1}. Groupe ${n}</span>`).join(""):"";
-  return `<div class="row" style="margin:6px 0"><button class="btn primary" data-a="tirage" data-s="${se.id}">🎲 Tirage au sort</button>${ordre}</div>`;
+  return `<div class="row" style="margin:6px 0"><button class="btn primary" data-a="tirage" data-s="${se.id}">🎲 Tirage au sort</button>${ordre}${t?`<button class="btn danger" data-a="del-tirage" data-s="${se.id}">✖ Enlever le tirage</button>`:""}</div>`;
 }
 
 function viewEval(c,se){
@@ -702,6 +702,7 @@ document.addEventListener("click",ev=>{
     put("gr|"+d.s+"|"+selected,+d.g||null);selected=null;changed=true;
   }
   else if(a==="tirage"){if(!tirage(c,d.s)) return;changed=true;}
+  else if(a==="del-tirage"){put("ti|"+d.s,null);changed=true;}
   else if(a==="add-group"){
     editSeance(c,d.s,v=>{v.groupes=(v.groupes||0)+1;if(selected) put("gr|"+d.s+"|"+selected,v.groupes);});
     selected=null;changed=true;
