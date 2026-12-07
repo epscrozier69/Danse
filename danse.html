@@ -58,7 +58,7 @@ td.c,th.c{text-align:center;}
 .cols.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));}
 button.nom{border:none;background:none;padding:6px 2px;font-weight:600;color:inherit;text-align:left;}
 button.nom:active{color:var(--brand);transform:scale(.97);}
-button.moins{border:1px solid var(--border);background:#fff;border-radius:6px;font-size:11px;font-weight:800;padding:2px 7px;}
+button.moins{border:1px solid var(--border);background:#fff;border-radius:6px;font-size:17px;line-height:1;font-weight:800;padding:2px 9px;color:var(--brand-dark);}
 input.com{width:240px;max-width:40vw;}
 .spec{border-left:3px solid var(--brand);white-space:nowrap;}
 .comtexte{font-size:12px;min-width:160px;}
@@ -127,7 +127,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-6</div>
+    <div class="sub">Version 07/12/2026-7</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -346,7 +346,7 @@ const respect=n=>`<span class="lv ${niveauRespect(n)}">${niveauRespect(n)}</span
 function nomCell(c,se,e){
   if(get("pr|"+se.id+"|"+e.id)==="A") return `<td class="nm">${esc(e.nom)}</td>`;
   const n=remarques(c,se,e.id), ici=get("rm|"+se.id+"|"+e.id)||0;
-  return `<td class="nm"><button class="nom" data-a="remarque" data-s="${se.id}" data-e="${e.id}" title="Ajouter une remarque">${esc(e.nom)}</button>${n?` <span class="lv ${niveauRespect(n)}" title="Remarques depuis le début du cycle">${n}</span>`:""}${ici?` <button class="moins" data-a="remarque-moins" data-s="${se.id}" data-e="${e.id}" title="Retirer une remarque de cette séance">−1</button>`:""}</td>`;
+  return `<td class="nm"><button class="nom" data-a="remarque" data-s="${se.id}" data-e="${e.id}" title="Ajouter une remarque">${esc(e.nom)}</button>${n?` <span class="lv ${niveauRespect(n)}" title="Remarques depuis le début du cycle">${n}</span>`:""}${ici?` <button class="moins" data-a="remarque-moins" data-s="${se.id}" data-e="${e.id}" title="Retirer une remarque de cette séance" aria-label="Retirer une remarque">↩</button>`:""}</td>`;
 }
 
 function viewEval(c,se){
