@@ -40,3 +40,11 @@ Suivi et notation de classes de 6ème en danse. PWA (`danse.html`), données loc
 - Données et documents dans le dossier « DANSE EPS synchro » du Google Drive de l'enseignante (rien dans le dépôt GitHub).
 - Chaque élément (élève, présence, groupe, note, séance…) est horodaté ; le script et l'appareil gardent le plus récent, les suppressions sont marquées. Les écritures simultanées sont mises en file d'attente.
 - Deux modifications des critères d'une même séance sur deux appareils : la plus récente l'emporte pour l'ensemble des critères de cette séance. L'heure des appareils doit être juste.
+
+## Protection des données
+- Le navigateur est prié de conserver les données de façon durable.
+- Copie automatique locale quotidienne (mise à jour à chaque saisie) et avant suppression d’une classe ou d’une séance ; 20 copies conservées ; aucune copie n’est faite d’une application sans classe.
+- Récupération (copie ou fichier JSON) : recrée les éléments absents ou supprimés et applique les valeurs plus récentes ; ne supprime jamais.
+- Données illisibles au démarrage : la version brute est conservée à part.
+- Alerte affichée tant que la synchronisation n’est pas configurée.
+- La synchronisation est aussi lancée quand on quitte l’application.

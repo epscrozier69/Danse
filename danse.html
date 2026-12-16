@@ -143,13 +143,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
   th,td{padding:3px 4px;}
   .r{width:30px;}
 }
+.alerte{background:#fff4d6;border:1px solid #e0a100;border-radius:8px;padding:8px 10px;margin-bottom:8px}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 07/12/2026-16</div>
+    <div class="sub">Version 16/12/2026-1</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -184,6 +185,8 @@ const teinte=n=>`style="--g:${COULEURS[(n-1)%COULEURS.length]}"`;
    La séance d'id "final-<classe>" est l'évaluation finale. */
 function readJSON(k,def){try{return JSON.parse(localStorage.getItem(k))||def;}catch(e){return def;}}
 let DB=readJSON(DATA_KEY,{});
+// Données illisibles : on en garde une copie brute avant tout nouvel enregistrement.
+(()=>{const brut=localStorage.getItem(DATA_KEY);if(!brut) return;try{JSON.parse(brut);}catch(e){localStorage.setItem(DATA_KEY+"-illisible",brut);}})();
 let UI=readJSON(UI_KEY,{tab:null,sub:"eleves",seance:{},view:{},closed:{},hidden:{}});
 const get=k=>DB[k]&&DB[k].v!==null?DB[k].v:null;
 function put(k,v){
@@ -194,6 +197,7 @@ function save(){
   try{localStorage.setItem(DATA_KEY,JSON.stringify(DB));}
   catch(e){alert("Enregistrement impossible : mémoire du navigateur pleine.");return;}
   document.getElementById("saved").textContent="💾 Enregistré à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  copier();
   schedulePush();
 }
 const saveUI=()=>localStorage.setItem(UI_KEY,JSON.stringify(UI));
@@ -253,8 +257,9 @@ function render(){
   if(!UI.hidden.top){
     if(UI.tab==="docs") h+=viewDocs();
     else if(UI.tab) h+=viewClasse(UI.tab);
-    else h+=`<div class="empty">Aucune classe importée.<br><br><button class="btn primary" data-a="import">⬇️ Importer une classe de 6ème</button></div>`;
+    else h+=`<div class="empty">Aucune classe sur cet appareil.<br><br><b>Vous aviez déjà saisi des données ?</b> Récupérez-les avant d'importer à nouveau.<br><br><button class="btn primary" data-a="settings">🛟 Récupérer mes données</button> <button class="btn" data-a="import">⬇️ Importer une classe de 6ème</button></div>`;
   }
+  if(UI.tab&&UI.tab!=="docs"&&!(cfg()||{}).url) h=`<div class="alerte">⚠️ Vos données ne sont enregistrées que sur cet appareil. <button class="btn small" data-a="settings">Activer la sauvegarde Google</button></div>`+h;
   appliquerTheme(document.getElementById("app"),UI.tab); // le bandeau du titre reste rose violet
   document.getElementById("app").innerHTML=h;
 }
@@ -280,7 +285,7 @@ function viewSeances(c){
   const S=seances(c), t=today();
   const avenir=S.filter(s=>s.date>=t), passees=S.filter(s=>s.date<t);
   let cur=UI.seance[c];
-  if(cur!=="archives"&&!S.some(s=>s.id===cur)) cur=avenir.length?avenir[0].id:null;
+  if(cur!=="archives"&&!S.some(s=>s.id===cur)) cur=avenir.length?avenir[0].id:passees.length?passees[passees.length-1].id:null;
   const current=S.find(s=>s.id===cur);
   const enArchive=cur==="archives"||(current&&current.date<t);
   const onglet=s=>[s.id,s.id===cur?`Séance ${s.num}`:`Séance ${s.num} · ${frDate(s.date)}`,s];
@@ -678,9 +683,49 @@ async function restoreBackup(file){
     const j=JSON.parse(await file.text());
     if(j.app!=="danse") throw new Error("ce fichier n'est pas une sauvegarde Danse");
     for(const [id,d] of Object.entries(j.files||{})) await filePut(id,d);
-    merge(j.records);save();closeModal();render();
-    alert("Sauvegarde fusionnée avec les données de l'appareil.");
+    recuperer(j.records);save();closeModal();render();
+    alert("Sauvegarde restaurée : ce qui manquait est revenu, rien n'a été effacé.");
   }catch(e){alert("Restauration impossible : "+e.message);}
+}
+
+/* ===== Protection des données ===== */
+// Copies automatiques sur l'appareil : une par jour, plus une avant chaque suppression.
+const NB_COPIES=20;
+async function copier(motif){
+  if(!classes().length) return; // ne jamais remplacer une bonne copie par une application vide
+  const h=new Date().toTimeString().slice(0,8);
+  const cle="copie-"+today()+(motif?" "+h+" "+motif:""), data=JSON.stringify(DB);
+  try{
+    await filePut(cle,data);
+    const cles=await copies();
+    for(const k of cles.slice(NB_COPIES)) await fileDel(k);
+  }catch(e){}
+}
+const copies=async()=>(await idbReq("readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("copie-")).sort().reverse();
+// Ramène ce qui manque ou a été supprimé, sans rien effacer de ce qui est présent.
+function recuperer(records){
+  let n=0;
+  Object.entries(records||{}).forEach(([k,r])=>{
+    if(r.v===null) return;
+    const ici=DB[k];
+    if(ici&&ici.v===null){put(k,r.v);n++;}       // supprimé : on le recrée
+    else if(newer(r,ici)){DB[k]=r;n++;}          // absent ou plus ancien
+  });
+  return n;
+}
+async function recupererCopie(cle){
+  if(!confirm("Récupérer les données de cette copie ?\n\nCe qui a été effacé depuis reviendra. Rien de ce qui est présent ne sera supprimé.")) return;
+  const data=await fileGet(cle);
+  if(!data){alert("Copie introuvable.");return;}
+  const n=recuperer(JSON.parse(data));save();closeModal();render();
+  alert(n?"Données récupérées.":"Rien à récupérer : tout est déjà présent.");
+}
+async function listerCopies(){
+  const el=document.getElementById("copies");
+  try{
+    const cles=await copies();
+    el.innerHTML=cles.map(k=>{const [j,h,...m]=k.slice(6).split(" ");return `<div class="row" style="justify-content:space-between;margin:3px 0"><span>${frDate(j)}${h?" à "+h.slice(0,5)+" — "+esc(m.join(" ")):""}</span><button class="btn small" data-a="copie" data-id="${esc(k)}">Récupérer</button></div>`;}).join("")||"Aucune copie pour le moment.";
+  }catch(e){el.textContent="Copies indisponibles sur cet appareil.";}
 }
 
 /* ===== Synchronisation Google Apps Script (voir google-apps-script.gs) ===== */
@@ -725,7 +770,7 @@ async function sync(){
   try{
     const j=await appel(c.url,{action:"sync",records:DB});
     const changed=merge(j.records);
-    if(changed) localStorage.setItem(DATA_KEY,JSON.stringify(DB));
+    if(changed){localStorage.setItem(DATA_KEY,JSON.stringify(DB));copier();}
     await syncDocs(c.url);
     // Ne pas réafficher pendant une saisie : le prochain affichage montrera les nouveautés.
     const a=document.activeElement;
@@ -745,9 +790,11 @@ function openSettings(){
     <label>Adresse de l'application Web Apps Script<input type="text" id="cUrl" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
     <div class="hint">La même adresse sur chaque appareil. Elle donne accès aux données : ne la communiquez pas.</div>
     <button class="btn primary" data-a="save-cfg">Enregistrer et synchroniser</button>
-    <hr><b>Sauvegarde</b>
+    <hr><b>Copies automatiques sur cet appareil</b><div id="copies" class="hint">Chargement…</div>
+    <hr><b>Sauvegarde dans un fichier</b>
     <div class="row"><button class="btn" data-a="backup">💾 Exporter (JSON)</button><label class="btn">♻️ Restaurer <input type="file" accept=".json" data-c="restore"></label></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">Fermer</button></div>`);
+  listerCopies();
 }
 
 /* ===== Événements ===== */
@@ -786,11 +833,13 @@ document.addEventListener("click",ev=>{
     closeModal();sync();return;
   }
   else if(a==="backup") return exportBackup();
+  else if(a==="copie") return recupererCopie(d.id);
   else if(a==="excel") return exportExcel();
   else if(a==="open-doc") return openDoc(d.id);
   else if(a==="del-doc"){if(!confirm("Supprimer ce document ?")) return;put("doc|"+d.id,null);fileDel(d.id);changed=true;}
   else if(a==="del-classe"){
     if(!confirm(`Supprimer la classe ${c}, ses élèves, séances et notes ?`)) return;
+    copier("avant suppression de "+c);
     Object.keys(DB).filter(k=>k.startsWith("el|"+c+"|")||k.startsWith("se|"+c+"|")).forEach(k=>{
       if(k.startsWith("se|")){
         const sid=k.split("|")[2];
@@ -802,7 +851,7 @@ document.addEventListener("click",ev=>{
   }
   else if(a==="new-seance"){newSeance(c);changed=true;}
   else if(a==="new-finale"){newFinale(c);changed=true;}
-  else if(a==="del-seance"){if(!confirm("Supprimer cette séance et ses notes ?")) return;put("se|"+c+"|"+d.s,null);changed=true;}
+  else if(a==="del-seance"){if(!confirm("Supprimer cette séance et ses notes ?")) return;copier("avant suppression d'une séance");put("se|"+c+"|"+d.s,null);changed=true;}
   else if(a==="pres"){
     const k="pr|"+d.s+"|"+d.e;put(k,get(k)===d.v?null:d.v);changed=true;
   }
@@ -863,10 +912,15 @@ document.addEventListener("change",ev=>{
   if(d.c==="date") render();
 });
 
+// Demande au navigateur de ne pas effacer les données pour libérer de la place.
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+window.addEventListener("online",sync);
 window.addEventListener("online",sync);
 window.addEventListener("offline",()=>status("📴 Hors ligne"));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden) sync();});
+// Au retour sur l'application, et en la quittant (envoi des dernières saisies).
+document.addEventListener("visibilitychange",()=>{clearTimeout(timer);sync();});
 render();
+copier();
 sync();
 if("serviceWorker" in navigator&&location.protocol!=="file:"){
   // Nouvelle version installée : recharger pour l'afficher (les saisies sont déjà enregistrées).

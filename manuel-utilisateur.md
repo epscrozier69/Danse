@@ -71,6 +71,23 @@ Pour modifier les critères ou en ajouter : déplier « Critères » dans l’é
 
 Onglet « 📎 Évaluations » : importer des images ou des PDF (8 Mo maximum). Toucher une image (ou « Ouvrir ») l’affiche en plein écran ; toucher à nouveau pour zoomer, « ✖ Fermer » pour revenir. « Ouvrir » affiche les PDF.
 
-## 8. Sauvegarde
+## 8. Protéger et récupérer ses données
 
-⚙️ Réglages → « Exporter (JSON) » (données et documents). « Restaurer » fusionne le fichier avec les données présentes : pour chaque élément, la version la plus récente est gardée.
+**Les trois protections**
+1. **Synchronisation Google** (la plus sûre, voir §2) : une copie hors de l’appareil, dans votre Drive. Tant qu’elle n’est pas configurée, un bandeau jaune vous le rappelle.
+2. **Copies automatiques sur l’appareil** : une par jour d’utilisation, plus une avant chaque suppression de classe ou de séance (les 20 plus récentes). Elles disparaissent si les données du navigateur sont effacées.
+3. **Fichier de sauvegarde** : ⚙️ Réglages → « Exporter (JSON) ». Conservez-le hors de la tablette (ordinateur, Drive). À faire après chaque semaine de cours.
+
+**Récupérer des données** (⚙️ Réglages)
+- Application vide : saisissez l’adresse Google pour tout récupérer, **avant** de réimporter la classe.
+- Suppression par erreur : « Copies automatiques » → « Récupérer » à la bonne date.
+- « Restaurer » un fichier JSON.
+
+Une récupération ramène ce qui manque ou a été effacé depuis ; elle ne supprime rien et n’écrase pas une saisie plus récente.
+
+**Ancienne version dans Google Drive** : dossier « DANSE EPS synchro » → `danse-sync.json` → menu ⋮ → « Gérer les versions » (Google les conserve environ 30 jours).
+
+**À éviter** : « Effacer les données de navigation » (cookies et données de sites) sur la tablette, et changer de navigateur (Chrome et Samsung Internet ne partagent pas les données).
+
+## Séances passées
+Quand aucune séance n’est à venir, l’onglet Séances affiche directement la dernière, dans les Archives.
