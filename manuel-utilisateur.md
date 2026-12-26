@@ -59,7 +59,7 @@ Pour mettre à jour une liste, réimporter la même classe : les nouveaux élèv
 - **Commentaires** : toucher « + » ou « − » ; « ↩ » annule le dernier saisi dans la séance.
 Les totaux se cumulent d’une séance à l’autre.
 
-Pour modifier les critères ou en ajouter : déplier « Critères » dans l’éval de séance, puis « + Ajouter un critère ». Il n’y a pas de note globale : chaque critère a sa note TB, S, F ou I.
+Pour modifier les critères ou en ajouter : déplier « Critères » dans l’éval de séance, puis « + Ajouter un critère ». Il n’y a pas de note globale : chaque critère a sa note TB, S, F ou I. Les flèches ◀ ▶ à côté du nom d’un critère permettent de les remettre dans l’ordre voulu (les colonnes des tableaux suivent cet ordre).
 
 ## 6. Évaluation finale, récap, export
 

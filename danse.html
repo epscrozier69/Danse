@@ -150,7 +150,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;}
 <header>
   <div>
     <h1>💃 EPS Joliot Curie - Danse</h1>
-    <div class="sub">Version 16/12/2026-1</div>
+    <div class="sub">Version 26/12/2026-1</div>
   </div>
   <div class="toolbar">
     <span id="syncState">Synchro non configurée</span>
@@ -344,7 +344,7 @@ function viewCriteres(c,se){
   if(UI.closed[key]===undefined) UI.closed[key]=true;
   return card(key,"Critères (modifiables)",
     `<div class="cols">${se.crit.map((k,i)=>`<div class="crit">
-      <div class="line"><input type="text" data-c="crit-nom" data-s="${se.id}" data-i="${i}" value="${esc(k.nom)}"><button class="btn small danger" data-a="del-crit" data-s="${se.id}" data-i="${i}">🗑</button></div>
+      <div class="line"><input type="text" data-c="crit-nom" data-s="${se.id}" data-i="${i}" value="${esc(k.nom)}">${i>0?`<button class="btn small" title="Déplacer vers la gauche" data-a="mv-crit" data-s="${se.id}" data-i="${i}" data-dir="-1">◀</button>`:""}${i<se.crit.length-1?`<button class="btn small" title="Déplacer vers la droite" data-a="mv-crit" data-s="${se.id}" data-i="${i}" data-dir="1">▶</button>`:""}<button class="btn small danger" data-a="del-crit" data-s="${se.id}" data-i="${i}">🗑</button></div>
       ${LEVELS.map(l=>`<div class="line"><span class="lv ${l}">${l}</span><input type="text" data-c="crit-desc" data-s="${se.id}" data-i="${i}" data-l="${l}" value="${esc(k.desc[l])}"></div>`).join("")}
     </div>`).join("")}</div><button class="btn small" style="margin-top:8px" data-a="add-crit" data-s="${se.id}">+ Ajouter un critère</button>`);
 }
@@ -886,6 +886,7 @@ document.addEventListener("click",ev=>{
     changed=true;
   }
   else if(a==="add-crit"){editSeance(c,d.s,v=>v.crit.push(critere(uid(),"Nouveau critère","","","","")));changed=true;}
+  else if(a==="mv-crit"){const i=+d.i,j=i+(+d.dir);editSeance(c,d.s,v=>{if(j>=0&&j<v.crit.length){const t=v.crit[i];v.crit[i]=v.crit[j];v.crit[j]=t;}});changed=true;}
   else if(a==="del-crit"){if(!confirm("Supprimer ce critère pour cette séance ?")) return;editSeance(c,d.s,v=>v.crit.splice(+d.i,1));changed=true;}
   saveUI();
   if(changed) save();
